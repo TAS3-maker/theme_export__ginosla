@@ -1,0 +1,555 @@
+{{ 'component-card.css' | asset_url | stylesheet_tag }}
+{{ 'component-price.css' | asset_url | stylesheet_tag }}
+{{ 'quick-add.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'ginos-grid.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'ginos-quick-view.js' | asset_url }}" defer="defer"></script>
+
+{%- assign selected_collection = section.settings.collection -%}
+
+<div class="ginos-homepage" style="--ginos-page-width: {{ section.settings.page_width }}px;">
+  {%- if section.settings.category_menu != blank -%}
+    <nav class="ginos-category-pills ginos-section" aria-label="{{ 'sections.header.menu' | t | escape }}">
+      <div class="ginos-category-pills__list">
+        {%- for link in section.settings.category_menu.links -%}
+          <a
+            class="ginos-category-pills__link{% if link.url == routes.all_products_collection_url %} is-active{% endif %}"
+            href="{{ link.url }}"
+            {% if link.url == routes.all_products_collection_url %}
+              aria-current="true"
+            {% endif %}
+          >
+            {{ link.title | escape }}
+          </a>
+        {%- endfor -%}
+      </div>
+    </nav>
+  {%- endif -%}
+
+  <div
+    class="ginos-section ginos-price-section"
+    data-count-suffix="{{ section.settings.count_suffix | escape }}"
+    data-count-loading-label="{{ section.settings.count_loading_label | escape }}"
+    data-count-error-label="{{ section.settings.count_error_label | escape }}"
+  >
+    <div class="ginos-price-tiles">
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'price_tier' -%}
+          {%- liquid
+            assign tile_image = block.settings.image
+            if tile_image == blank and block.settings.collection != blank
+              assign tile_image = block.settings.collection.image
+            endif
+          -%}
+          <a
+            class="ginos-price-tile"
+            href="{{ block.settings.collection.url | default: routes.all_products_collection_url }}"
+            style="--tile-color: {{ block.settings.background_color }}; --tile-ink: {{ block.settings.text_color }};"
+            {{ block.shopify_attributes }}
+          >
+            {%- if tile_image != blank -%}
+              {{
+                tile_image
+                | image_url: width: 900
+                | image_tag:
+                  class: 'ginos-price-tile__image',
+                  loading: 'lazy',
+                  widths: '360, 540, 720, 900',
+                  sizes: '(min-width: 761px) 33vw, 33vw'
+              }}
+            {%- endif -%}
+            <span class="ginos-price-tile__price">{{ block.settings.price | escape }}</span>
+            <span class="ginos-price-tile__caption">{{ block.settings.caption | escape }}</span>
+            {%- if block.settings.collection != blank -%}
+              <span
+                class="ginos-price-tile__count"
+                data-ginos-tier-count
+                data-default-count="{{ block.settings.collection.products_count }}"
+                aria-live="polite"
+              >
+                {{ block.settings.collection.products_count }} {{ section.settings.count_suffix | escape }}
+              </span>
+            {%- endif -%}
+          </a>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+
+  <div class="ginos-section ginos-trust-section">
+    <div class="ginos-trust-grid">
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'benefit' -%}
+          <div
+            class="ginos-trust-card"
+            style="--trust-background: {{ section.settings.trust_background_color }}; --trust-foreground: {{ section.settings.trust_text_color }};"
+            {{ block.shopify_attributes }}
+          >
+            <strong class="ginos-trust-card__heading">{{ block.settings.heading | escape }}</strong>
+            <span class="ginos-trust-card__text">{{ block.settings.text | escape }}</span>
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+
+  <section
+    class="ginos-section ginos-products-section"
+    id="ginos-products-{{ section.id }}"
+    data-collection-url="{{ selected_collection.url }}"
+    data-section-id="{{ section.id }}"
+    data-cart-add-url="{{ routes.cart_add_url }}"
+    data-quick-add-label="{{ section.settings.quick_add_label | escape }}"
+    data-quick-view-add-label="{{ section.settings.quick_view_add_label | escape }}"
+    data-quick-view-select-label="{{ section.settings.quick_view_select_label | escape }}"
+    data-quick-view-sold-out-label="{{ section.settings.quick_view_sold_out_label | escape }}"
+    data-quick-view-color-label="{{ section.settings.quick_view_color_label | escape }}"
+    data-quick-view-size-label="{{ section.settings.quick_view_size_label | escape }}"
+    data-quick-view-shipping-note="{{ section.settings.quick_view_shipping_note | escape }}"
+    data-quick-view-ships-note="{{ section.settings.quick_view_ships_note | escape }}"
+    data-quick-view-close-label="{{ section.settings.quick_view_close_label | escape }}"
+    data-quick-view-loading-label="{{ section.settings.quick_view_loading_label | escape }}"
+    data-quick-view-error-message="{{ section.settings.quick_view_error_message | escape }}"
+  >
+    <div class="ginos-products-heading">
+      <h2 data-ginos-heading>
+        <span data-ginos-heading-label>{{ section.settings.heading | escape }}</span>
+        {% if selected_collection != blank %}
+          <span class="ginos-products-count" data-ginos-count>({{ selected_collection.products_count }})</span>
+        {% endif %}
+      </h2>
+    </div>
+
+    {%- if selected_collection != blank -%}
+      {%- paginate selected_collection.products by 50 -%}
+        <div class="ginos-products-toolbar">
+          <form class="ginos-products-filters" action="{{ selected_collection.url }}" method="get">
+            <label class="ginos-plus-size-filter" for="GinosPlusSize-{{ section.id }}">
+              <input id="GinosPlusSize-{{ section.id }}" type="checkbox" data-ginos-plus-filter>
+              {{ section.settings.plus_size_label | escape }}
+            </label>
+
+            <label class="visually-hidden" for="GinosSize-{{ section.id }}">
+              {{ section.settings.all_sizes_label | escape }}
+            </label>
+            <select
+              id="GinosSize-{{ section.id }}"
+              data-ginos-size-filter
+              aria-label="{{ section.settings.all_sizes_label | escape }}"
+            >
+              <option value="">{{ section.settings.all_sizes_label | escape }}</option>
+              {%- assign size_values = '' -%}
+              {%- for product in selected_collection.products limit: 50 -%}
+                {%- for option in product.options_with_values -%}
+                  {%- assign option_name = option.name | downcase -%}
+                  {%- if option_name contains 'size' -%}
+                    {%- for value in option.values -%}
+                      {%- assign size_values = size_values | append: value | append: '|' -%}
+                    {%- endfor -%}
+                  {%- endif -%}
+                {%- endfor -%}
+              {%- endfor -%}
+              {%- assign size_values = size_values | split: '|' | uniq | sort -%}
+              {%- for size_value in size_values -%}
+                {%- if size_value != blank -%}
+                  <option value="{{ size_value | escape }}">{{ size_value | escape }}</option>
+                {%- endif -%}
+              {%- endfor -%}
+            </select>
+
+            {%- assign current_sort = selected_collection.sort_by | default: selected_collection.default_sort_by -%}
+            <label class="visually-hidden" for="GinosSort-{{ section.id }}">
+              {{ 'products.facets.sort_by_label' | t }}
+            </label>
+            <select
+              id="GinosSort-{{ section.id }}"
+              name="sort_by"
+              aria-label="{{ 'products.facets.sort_by_label' | t }}"
+            >
+              {%- for option in selected_collection.sort_options -%}
+                <option value="{{ option.value | escape }}" {% if option.value == current_sort %}selected{% endif %}>
+                  {{ option.name | escape }}
+                </option>
+              {%- endfor -%}
+            </select>
+
+            {%- assign visible_filters = 0 -%}
+            {%- for filter in selected_collection.filters -%}
+              {%- assign filter_label = filter.label | downcase -%}
+              {%- if filter.type == 'list' and filter_label contains 'size' and visible_filters < 2 -%}
+                <label class="visually-hidden" for="GinosFilter-{{ section.id }}-{{ forloop.index }}">
+                  {{ filter.label | escape }}
+                </label>
+                <select
+                  id="GinosFilter-{{ section.id }}-{{ forloop.index }}"
+                  name="{{ filter.param_name | escape }}"
+                  aria-label="{{ filter.label | escape }}"
+                >
+                  <option value="">{{ filter.label | escape }}</option>
+                  {%- for value in filter.values -%}
+                    <option
+                      value="{{ value.value | escape }}"
+                      {% if value.active %}selected{% endif %}
+                      {% if value.count == 0 and value.active == false %}disabled{% endif %}
+                    >
+                      {{ value.label | escape }} ({{ value.count }})
+                    </option>
+                  {%- endfor -%}
+                </select>
+                {%- assign visible_filters = visible_filters | plus: 1 -%}
+              {%- endif -%}
+            {%- endfor -%}
+          </form>
+        </div>
+
+        {%- assign skip_card_product_styles = false -%}
+        <ul
+          class="ginos-product-grid"
+          role="list"
+          data-product-count="{{ selected_collection.products_count }}"
+          data-current-page="{{ paginate.current_page }}"
+          data-total-pages="{{ paginate.pages }}"
+        >
+          {%- for product in selected_collection.products -%}
+            <li class="ginos-product-grid__item" {% render 'ginos-product-card-data', product: product %}>
+              {% render 'card-product',
+                card_product: product,
+                media_aspect_ratio: 'portrait',
+                image_shape: 'default',
+                show_secondary_image: true,
+                show_vendor: false,
+                show_rating: false,
+                lazy_load: true,
+                skip_styles: skip_card_product_styles,
+                quick_add: 'standard',
+                section_id: section.id,
+                product_view_context: 'collection',
+                ginos_quick_view: true,
+                quick_add_label: section.settings.quick_add_label
+              %}
+            </li>
+            {%- assign skip_card_product_styles = true -%}
+          {%- endfor -%}
+        </ul>
+
+        <p class="ginos-products-empty" data-ginos-empty {% if paginate.items > 0 %}hidden{% endif %}>
+          {{ section.settings.empty_message | escape }}
+        </p>
+        <div
+          class="ginos-products-pagination"
+          data-ginos-pagination
+          {% if paginate.current_page >= paginate.pages %}hidden{% endif %}
+        >
+          <button
+            class="ginos-load-more"
+            type="button"
+            data-ginos-load-more
+            data-label="{{ section.settings.load_more_label | escape }}"
+            data-loading-label="{{ section.settings.loading_label | escape }}"
+          >
+            {{ section.settings.load_more_label | escape }}
+          </button>
+          <p class="ginos-products-error" data-ginos-error role="alert" hidden>
+            {{ section.settings.load_error_message | escape }}
+          </p>
+        </div>
+      {%- endpaginate -%}
+    {%- else -%}
+      <p class="ginos-products-empty">{{ section.settings.choose_collection_message | escape }}</p>
+    {%- endif -%}
+  </section>
+</div>
+
+{% schema %}
+{
+  "name": "GinosLA homepage",
+  "tag": "section",
+  "class": "ginos-homepage-section",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "category_menu",
+      "label": "Category menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "range",
+      "id": "page_width",
+      "label": "Content width",
+      "min": 900,
+      "max": 1440,
+      "step": 20,
+      "unit": "px",
+      "default": 1240
+    },
+    {
+      "type": "text",
+      "id": "count_suffix",
+      "label": "Product count suffix",
+      "default": "styles"
+    },
+    {
+      "type": "text",
+      "id": "count_loading_label",
+      "label": "Count loading label",
+      "default": "Updating counts..."
+    },
+    {
+      "type": "text",
+      "id": "count_error_label",
+      "label": "Count error label",
+      "default": "Unavailable"
+    },
+    {
+      "type": "color",
+      "id": "trust_background_color",
+      "label": "Trust card background",
+      "default": "#F6F5F2"
+    },
+    {
+      "type": "color",
+      "id": "trust_text_color",
+      "label": "Trust card text",
+      "default": "#111111"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Product grid heading",
+      "default": "Shop all"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Product collection"
+    },
+    {
+      "type": "text",
+      "id": "all_sizes_label",
+      "label": "Size filter label",
+      "default": "All sizes"
+    },
+    {
+      "type": "text",
+      "id": "plus_size_label",
+      "label": "Plus-size filter label",
+      "default": "Plus size only"
+    },
+    {
+      "type": "text",
+      "id": "empty_message",
+      "label": "Empty collection message",
+      "default": "No products in this collection."
+    },
+    {
+      "type": "text",
+      "id": "load_more_label",
+      "label": "Load more button label",
+      "default": "Load more"
+    },
+    {
+      "type": "text",
+      "id": "loading_label",
+      "label": "Loading button label",
+      "default": "Loading..."
+    },
+    {
+      "type": "text",
+      "id": "load_error_message",
+      "label": "Load error message",
+      "default": "Products could not be loaded. Please try again."
+    },
+    {
+      "type": "text",
+      "id": "quick_add_label",
+      "label": "Quick view button label",
+      "default": "+ Quick add"
+    },
+    {
+      "type": "text",
+      "id": "quick_view_add_label",
+      "label": "Quick view add button label",
+      "default": "Add to bag"
+    },
+    {
+      "type": "text",
+      "id": "quick_view_select_label",
+      "label": "Quick view option prompt",
+      "default": "Select a size"
+    },
+    {
+      "type": "text",
+      "id": "quick_view_sold_out_label",
+      "label": "Quick view sold-out label",
+      "default": "Sold out"
+    },
+    {
+      "type": "text",
+      "id": "quick_view_color_label",
+      "label": "Quick view color label",
+      "default": "Color"
+    },
+    {
+      "type": "text",
+      "id": "quick_view_size_label",
+      "label": "Quick view size label",
+      "default": "Size"
+    },
+    {
+      "type": "text",
+      "id": "quick_view_shipping_note",
+      "label": "Quick view shipping and returns note",
+      "default": "🚚 Free shipping on orders $50+ · ↩️ Free 30-day returns"
+    },
+    {
+      "type": "text",
+      "id": "quick_view_ships_note",
+      "label": "Quick view dispatch note",
+      "default": "📦 Ships in 1–2 business days"
+    },
+    {
+      "type": "text",
+      "id": "quick_view_close_label",
+      "label": "Quick view close button label",
+      "default": "Close"
+    },
+    {
+      "type": "text",
+      "id": "quick_view_loading_label",
+      "label": "Quick view loading label",
+      "default": "Loading product..."
+    },
+    {
+      "type": "text",
+      "id": "quick_view_error_message",
+      "label": "Quick view error message",
+      "default": "Product details could not be loaded. Please try again."
+    },
+    {
+      "type": "text",
+      "id": "choose_collection_message",
+      "label": "No collection message",
+      "default": "Choose a collection in the theme editor to show products."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "price_tier",
+      "name": "Price tile",
+      "settings": [
+        {
+          "type": "text",
+          "id": "price",
+          "label": "Price label",
+          "default": "$5"
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "label": "Caption",
+          "default": "Big steals, tiny price"
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "color",
+          "id": "background_color",
+          "label": "Background color",
+          "default": "#FF4F7B"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text color",
+          "default": "#FFFFFF"
+        }
+      ]
+    },
+    {
+      "type": "benefit",
+      "name": "Trust benefit",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "🚚 Free shipping over $50"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "That's just 4 items at $15"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "GinosLA homepage",
+      "settings": {
+        "category_menu": "main-menu",
+        "collection": "all"
+      },
+      "blocks": [
+        {
+          "type": "price_tier",
+          "settings": {
+            "price": "$5",
+            "caption": "Big steals, tiny price",
+            "collection": "5-shop",
+            "background_color": "#FF4F7B"
+          }
+        },
+        {
+          "type": "price_tier",
+          "settings": {
+            "price": "$10",
+            "caption": "Everyday favorites",
+            "collection": "10-shop",
+            "background_color": "#7C4DFF"
+          }
+        },
+        {
+          "type": "price_tier",
+          "settings": {
+            "price": "$15",
+            "caption": "Coats, sets & dresses",
+            "collection": "15-shop",
+            "background_color": "#00A37A"
+          }
+        },
+        {
+          "type": "benefit",
+          "settings": {
+            "heading": "🚚 Free shipping over $50",
+            "text": "That's just 4 items at $15"
+          }
+        },
+        {
+          "type": "benefit",
+          "settings": {
+            "heading": "↩️ Easy 30-day returns",
+            "text": "Didn't fit? Send it back"
+          }
+        },
+        {
+          "type": "benefit",
+          "settings": {
+            "heading": "📏 Sizes S–3X",
+            "text": "Missy and plus sizes, same low price"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

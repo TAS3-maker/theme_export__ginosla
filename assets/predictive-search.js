@@ -14,6 +14,7 @@ class PredictiveSearch extends SearchForm {
   setupEventListeners() {
     this.input.form.addEventListener('submit', this.onFormSubmit.bind(this));
 
+    this.input.addEventListener('input', this.clearResults.bind(this));
     this.input.addEventListener('focus', this.onFocus.bind(this));
     this.addEventListener('focusout', this.onFocusOut.bind(this));
     this.addEventListener('keyup', this.onKeyup.bind(this));
@@ -24,18 +25,17 @@ class PredictiveSearch extends SearchForm {
     return this.input.value.trim();
   }
 
+  clearResults() {
+    this.abortController.abort();
+    this.abortController = new AbortController();
+    this.predictiveSearchResults.innerHTML = '';
+    this.close();
+  }
+
   onChange() {
     super.onChange();
     const newSearchTerm = this.getQuery();
-    if (!this.searchTerm || !newSearchTerm.startsWith(this.searchTerm)) {
-      // Remove the results when they are no longer relevant for the new search term
-      // so they don't show up when the dropdown opens again
-      this.querySelector('#predictive-search-results-groups-wrapper')?.remove();
-    }
-
-    // Update the term asap, don't wait for the predictive search query to finish loading
-    this.updateSearchForTerm(this.searchTerm, newSearchTerm);
-
+    this.clearResults();
     this.searchTerm = newSearchTerm;
 
     if (!this.searchTerm.length) {
@@ -69,7 +69,7 @@ class PredictiveSearch extends SearchForm {
       // Search term was changed from other search input, treat it as a user change
       this.onChange();
     } else if (this.getAttribute('results') === 'true') {
-      this.open();
+      if (this.predictiveSearchResults.querySelector('#predictive-search-results-products-list li')) this.open();
     } else {
       this.getSearchResults(this.searchTerm);
     }
@@ -102,19 +102,6 @@ class PredictiveSearch extends SearchForm {
     // Prevent the cursor from moving in the input when using the up and down arrow keys
     if (event.code === 'ArrowUp' || event.code === 'ArrowDown') {
       event.preventDefault();
-    }
-  }
-
-  updateSearchForTerm(previousTerm, newTerm) {
-    const searchForTextElement = this.querySelector('[data-predictive-search-search-for-text]');
-    const currentButtonText = searchForTextElement?.innerText;
-    if (currentButtonText) {
-      if (currentButtonText.match(new RegExp(previousTerm, 'g')).length > 1) {
-        // The new term matches part of the button text and not just the search term, do not replace to avoid mistakes
-        return;
-      }
-      const newButtonText = currentButtonText.replace(previousTerm, newTerm);
-      searchForTextElement.innerText = newButtonText;
     }
   }
 
@@ -168,6 +155,8 @@ class PredictiveSearch extends SearchForm {
   }
 
   getSearchResults(searchTerm) {
+    this.abortController.abort();
+    this.abortController = new AbortController();
     const queryKey = searchTerm.replace(' ', '-').toLowerCase();
     this.setLiveRegionLoadingState();
 
@@ -180,9 +169,12 @@ class PredictiveSearch extends SearchForm {
 
     const searchDeferred = this.dispatchSearchUpdateEvent(searchTerm);
 
-    fetch(`${routes.predictive_search_url}?q=${encodeURIComponent(searchTerm)}&section_id=predictive-search`, {
-      signal: this.abortController.signal,
-    })
+    fetch(
+      `${routes.predictive_search_url}?q=${encodeURIComponent(searchTerm)}&resources[type]=product&section_id=predictive-search`,
+      {
+        signal: this.abortController.signal,
+      }
+    )
       .then((response) => {
         if (!response.ok) {
           var error = new Error(response.status);
@@ -256,6 +248,11 @@ class PredictiveSearch extends SearchForm {
     this.setAttribute('results', true);
 
     this.setLiveRegionResults();
+    if (!this.predictiveSearchResults.querySelector('#predictive-search-results-products-list li')) {
+      this.close();
+      return;
+    }
+
     this.open();
   }
 

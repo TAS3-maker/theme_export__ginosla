@@ -1,7 +1,7 @@
 {
   "sections": {
-    "price-tiers": {
-      "type": "ginos-price-tiles",
+    "ginos-home": {
+      "type": "ginos-homepage",
       "blocks": {
         "price-5": {
           "type": "price_tier",
@@ -32,20 +32,7 @@
             "background_color": "#00A37A",
             "text_color": "#FFFFFF"
           }
-        }
-      },
-      "block_order": [
-        "price-5",
-        "price-10",
-        "price-15"
-      ],
-      "settings": {
-        "page_width": 1240
-      }
-    },
-    "store-benefits": {
-      "type": "ginos-trust-bar",
-      "blocks": {
+        },
         "shipping": {
           "type": "benefit",
           "settings": {
@@ -69,18 +56,19 @@
         }
       },
       "block_order": [
+        "price-5",
+        "price-10",
+        "price-15",
         "shipping",
         "returns",
         "sizes"
       ],
       "settings": {
-        "background_color": "#F6F5F2",
-        "text_color": "#111111"
-      }
-    },
-    "shop-products": {
-      "type": "ginos-product-grid",
-      "settings": {
+        "category_menu": "main-menu",
+        "page_width": 1240,
+        "count_suffix": "styles",
+        "trust_background_color": "#F6F5F2",
+        "trust_text_color": "#111111",
         "heading": "Shop all",
         "collection": "all",
         "empty_message": "No products in this collection.",
@@ -89,8 +77,6 @@
     }
   },
   "order": [
-    "price-tiers",
-    "store-benefits",
-    "shop-products"
+    "ginos-home"
   ]
 }

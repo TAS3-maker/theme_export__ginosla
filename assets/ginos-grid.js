@@ -30,7 +30,7 @@ if (section && section.querySelector('.ginos-product-grid')) {
   const emptyMessage = section.querySelector('[data-ginos-empty]');
   const loadMoreButton = section.querySelector('[data-ginos-load-more]');
   const loadError = section.querySelector('[data-ginos-error]');
-  const categoryLinks = [...document.querySelectorAll('.header__inline-menu a, .ginos-mobile-categories a')];
+  const categoryLinks = [...document.querySelectorAll('.ginos-category-pills a')];
   const defaultCollectionUrl = section.dataset.collectionUrl;
   const initialHeading = headingLabel.textContent.trim();
   const initialCount = countLabel ? Number(countLabel.textContent.replace(/\D/g, '')) : productItems().length;
@@ -319,7 +319,7 @@ if (section && section.querySelector('.ginos-product-grid')) {
   };
 
   document.addEventListener('click', (event) => {
-    const categoryLink = event.target.closest('.header__inline-menu a, .ginos-mobile-categories a');
+    const categoryLink = event.target.closest('.ginos-category-pills a');
     if (categoryLink) {
       const handle = collectionHandle(categoryLink.href);
       if (handle) {

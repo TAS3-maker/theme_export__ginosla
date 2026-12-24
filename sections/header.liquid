@@ -164,25 +164,13 @@
       assign language_selector = true
     endif
   -%}
-  <header class="header header--{{ section.settings.logo_position }} header--mobile-{{ section.settings.mobile_logo_position }} page-width{% if section.settings.menu_type_desktop == 'drawer' %} drawer-menu{% endif %}{% if section.settings.menu != blank %} header--has-menu{% endif %}{% if has_app_block %} header--has-app{% endif %}{% if social_links %} header--has-social{% endif %}{% if shop.customer_accounts_enabled %} header--has-account{% endif %}{% if country_selector or language_selector %} header--has-localizations{% endif %}">
-    {%- liquid
-      assign render_search_left = false
-      if section.settings.logo_position == 'top-center' or section.settings.menu == blank or shop.customer_accounts_enabled
-        assign render_search_left = true
-      endif
-
-      if section.settings.menu != blank
-        render 'header-drawer', show_country_selector: country_selector, show_language_selector: language_selector, show_social_links: social_links
-      endif
-
-      if render_search_left
-        render 'header-search', input_id: 'Search-In-Modal-1'
-      endif
-    -%}
+  <header class="header header--{{ section.settings.logo_position }} header--mobile-{{ section.settings.mobile_logo_position }} page-width{% if has_app_block %} header--has-app{% endif %}{% if social_links %} header--has-social{% endif %}{% if shop.customer_accounts_enabled %} header--has-account{% endif %}{% if country_selector or language_selector %} header--has-localizations{% endif %}">
 
     {%- if section.settings.logo_position != 'middle-center' -%}
       {%- if request.page_type == 'index' -%}
         <h1 class="header__heading">
+      {%- else -%}
+        <div class="header__heading">
       {%- endif -%}
       <a href="{{ routes.root_url }}" class="header__heading-link link link--text focus-inset">
         {%- if settings.logo != blank -%}
@@ -210,22 +198,16 @@
       </a>
       {%- if request.page_type == 'index' -%}
         </h1>
+      {%- else -%}
+        </div>
       {%- endif -%}
     {%- endif -%}
-
-    {%- liquid
-      if section.settings.menu != blank
-        if section.settings.menu_type_desktop == 'dropdown'
-          render 'header-dropdown-menu'
-        elsif section.settings.menu_type_desktop != 'drawer'
-          render 'header-mega-menu'
-        endif
-      endif
-    %}
 
     {%- if section.settings.logo_position == 'middle-center' -%}
       {%- if request.page_type == 'index' -%}
         <h1 class="header__heading">
+      {%- else -%}
+        <div class="header__heading">
       {%- endif -%}
       <a href="{{ routes.root_url }}" class="header__heading-link link link--text focus-inset">
         {%- if settings.logo != blank -%}
@@ -253,6 +235,8 @@
       </a>
       {%- if request.page_type == 'index' -%}
         </h1>
+      {%- else -%}
+        </div>
       {%- endif -%}
     {%- endif -%}
 
@@ -280,19 +264,52 @@
           </localization-form>
         {%- endif -%}
       </div>
-      <form class="ginos-header-search" action="{{ routes.search_url }}" method="get" role="search">
-        <input type="hidden" name="options[prefix]" value="last">
-        <label class="visually-hidden" for="GinosHeaderSearch">{{ 'general.search.search' | t }}</label>
-        <input
-          id="GinosHeaderSearch"
-          type="search"
-          name="q"
-          value="{{ search.terms | escape }}"
-          placeholder="{{ section.settings.search_placeholder | escape }}"
-        >
-      </form>
-      {% render 'header-search', input_id: 'Search-In-Modal' %}
-
+      {%- if settings.predictive_search_enabled -%}
+        <predictive-search class="ginos-header-search" data-loading-text="{{ 'accessibility.loading' | t }}">
+      {%- else -%}
+        <search-form class="ginos-header-search">
+      {%- endif -%}
+        <form class="ginos-header-search__form" action="{{ routes.search_url }}" method="get" role="search">
+          <input type="hidden" name="options[prefix]" value="last">
+          <label class="visually-hidden" for="GinosHeaderSearch">{{ 'general.search.search' | t }}</label>
+          <input
+            id="GinosHeaderSearch"
+            type="search"
+            name="q"
+            value="{{ search.terms | escape }}"
+            placeholder="{{ section.settings.search_placeholder | escape }}"
+            {%- if settings.predictive_search_enabled -%}
+              role="combobox"
+              aria-expanded="false"
+              aria-owns="predictive-search-results"
+              aria-controls="predictive-search-results"
+              aria-haspopup="listbox"
+              aria-autocomplete="list"
+              autocorrect="off"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+            {%- endif -%}
+          >
+          <button
+            type="reset"
+            class="ginos-header-search__reset{% if search.terms == blank %} hidden{% endif %}"
+            aria-label="{{ 'general.search.reset' | t }}"
+          >
+            <span class="svg-wrapper">{{- 'icon-reset.svg' | inline_asset_content -}}</span>
+          </button>
+          {%- if settings.predictive_search_enabled -%}
+            <div class="predictive-search predictive-search--header" tabindex="-1" data-predictive-search>
+              {%- render 'loading-spinner', class: 'predictive-search__loading-state' -%}
+            </div>
+            <span class="predictive-search-status visually-hidden" role="status" aria-hidden="true"></span>
+          {%- endif -%}
+        </form>
+      {%- if settings.predictive_search_enabled -%}
+        </predictive-search>
+      {%- else -%}
+        </search-form>
+      {%- endif -%}
       {%- if shop.customer_accounts_enabled and section.settings.show_account_link -%}
         <shopify-account
           menu="{{ settings.customer_account_menu | default: 'customer-account-main-menu' }}"
@@ -321,23 +338,6 @@
       </a>
     </div>
   </header>
-  {%- if section.settings.menu != blank -%}
-    <nav class="ginos-mobile-categories" aria-label="{{ 'sections.header.menu' | t | escape }}">
-      <div class="ginos-mobile-categories__list">
-        {%- for link in section.settings.menu.links -%}
-          <a
-            class="ginos-mobile-categories__link{% if link.url == routes.all_products_collection_url %} is-active{% endif %}"
-            href="{{ link.url }}"
-            {% if link.url == routes.all_products_collection_url %}
-              aria-current="true"
-            {% endif %}
-          >
-            {{ link.title | escape }}
-          </a>
-        {%- endfor -%}
-      </div>
-    </nav>
-  {%- endif -%}
 </{{ header_tag }}>
 
 {%- if settings.cart_type == 'notification' -%}

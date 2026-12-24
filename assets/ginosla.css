@@ -30,6 +30,51 @@ body {
   margin: 0 auto;
 }
 
+.ginos-category-pills {
+  margin-top: 16px;
+  margin-bottom: 20px;
+}
+
+.ginos-category-pills__list {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.ginos-category-pills__list::-webkit-scrollbar {
+  display: none;
+}
+
+.ginos-category-pills__link {
+  display: flex;
+  min-height: 36px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 14px;
+  border: 1px solid var(--ginos-line);
+  border-radius: 99px;
+  background: #ffffff;
+  color: var(--ginos-ink);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ginos-category-pills__link:hover {
+  color: var(--ginos-ink);
+}
+
+.ginos-category-pills__link.is-active {
+  border-color: var(--ginos-ink);
+  background: var(--ginos-ink);
+  color: #ffffff;
+}
+
 .ginos-price-section {
   margin-top: 20px;
   margin-bottom: 22px;
@@ -340,7 +385,7 @@ body {
 
 .header-wrapper .header {
   width: calc(100% - 32px);
-  max-width: 1240px;
+  max-width: none;
   padding-right: 16px;
   padding-left: 16px;
 }
@@ -453,6 +498,62 @@ body {
 
 .ginos-header-search {
   display: none;
+  position: relative;
+}
+
+body:has(main[data-template='product']) .ginos-header-search {
+  display: none;
+}
+
+@media screen and (min-width: 761px) {
+  body:has(main[data-template='product']) .header-wrapper .header__icons {
+    justify-content: flex-end;
+  }
+}
+
+.ginos-header-search__form {
+  margin: 0;
+}
+
+.ginos-header-search__reset {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  display: flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ginos-muted);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.ginos-header-search__reset.hidden {
+  display: none;
+}
+
+.ginos-header-search__reset .svg-wrapper,
+.ginos-header-search__reset svg {
+  width: 18px;
+  height: 18px;
+}
+
+.ginos-header-search input[type='search']::-webkit-search-cancel-button {
+  display: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.ginos-header-search input[type='search']::-ms-clear {
+  display: none;
+}
+
+.ginos-header-search[loading] .predictive-search {
+  display: none;
 }
 
 .announcement-bar-section .utility-bar {
@@ -498,21 +599,22 @@ body {
 }
 @media screen and (min-width: 990px) {
   .header-wrapper .header {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(240px, 460px) auto;
-    grid-template-areas:
-      'logo search icons'
-      'menu menu menu';
-    column-gap: 14px;
-    row-gap: 10px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
   }
 
   .header-wrapper .header__heading {
-    grid-area: logo;
+    flex: 0 0 auto;
+    margin: 0;
   }
 
   .header-wrapper .header__icons {
-    display: contents;
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 20px;
   }
 
   .header-wrapper .desktop-localization-wrapper,
@@ -524,40 +626,27 @@ body {
 
   .ginos-header-search {
     display: block;
-    grid-area: search;
-    align-self: center;
+    max-width: 690px;
+    flex: 1 1 auto;
     width: 100%;
+    margin-left: auto;
   }
 
-  .ginos-header-search input {
+  .ginos-header-search input[type='search'] {
     width: 100%;
     min-height: 40px;
-    padding: 9px 14px;
-    border: 1px solid var(--ginos-line);
+    padding: 9px 42px 9px 14px;
+    border: 1px solid var(--ginos-ink);
     border-radius: 99px;
     background: var(--ginos-soft);
     font: inherit;
     font-size: 14px;
   }
 
-  .header-wrapper .header__icons {
-    grid-area: icons;
-    justify-self: end;
-  }
-
   .header-wrapper .header__icon--cart {
-    grid-area: icons;
-    justify-self: end;
+    flex: 0 0 auto;
   }
 
-  .header-wrapper .header__inline-menu {
-    grid-area: menu;
-    justify-self: start;
-  }
-
-  .header-wrapper .header__inline-menu .list-menu--inline {
-    justify-content: flex-start;
-  }
 }
 
 @media screen and (min-width: 761px) and (max-width: 989px) {
@@ -566,26 +655,26 @@ body {
   }
 
   .header-wrapper .header {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(200px, 460px) auto;
-    grid-template-areas:
-      'logo search icons'
-      'menu menu menu';
-    column-gap: 12px;
-    row-gap: 8px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
   }
 
   .header-wrapper .header__heading {
-    grid-area: logo;
+    flex: 0 0 auto;
+    margin: 0;
   }
 
   .header-wrapper .header__icons {
-    display: contents;
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 16px;
   }
 
   .header-wrapper .header__icon--cart {
-    grid-area: icons;
-    justify-self: end;
+    flex: 0 0 auto;
   }
 
   .header-wrapper .desktop-localization-wrapper,
@@ -597,31 +686,23 @@ body {
 
   .ginos-header-search {
     display: block;
-    grid-area: search;
-    align-self: center;
+    max-width: 460px;
+    flex: 1 1 auto;
     width: 100%;
+    margin-left: auto;
   }
 
-  .ginos-header-search input {
+  .ginos-header-search input[type='search'] {
     width: 100%;
     min-height: 40px;
-    padding: 9px 14px;
-    border: 1px solid var(--ginos-line);
+    padding: 9px 42px 9px 14px;
+    border: 1px solid var(--ginos-ink);
     border-radius: 99px;
     background: var(--ginos-soft);
     font: inherit;
     font-size: 14px;
   }
 
-  .header-wrapper .header__inline-menu {
-    display: block;
-    grid-area: menu;
-    justify-self: start;
-  }
-
-  .header-wrapper .header__inline-menu .list-menu--inline {
-    justify-content: flex-start;
-  }
 }
 
 @media screen and (max-width: 760px) {
@@ -748,6 +829,24 @@ body {
 
   .ginos-section {
     width: calc(100% - 32px);
+  }
+
+  .ginos-category-pills {
+    width: 100%;
+    height: 42px;
+    margin: 0 auto 16px;
+    padding: 0 16px 10px;
+    overflow: hidden;
+  }
+
+  .ginos-category-pills__list {
+    height: 32px;
+    gap: 6px;
+  }
+
+  .ginos-category-pills__link {
+    min-height: 32px;
+    padding: 7px 14px;
   }
 
   .ginos-price-section {
