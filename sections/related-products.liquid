@@ -37,6 +37,7 @@
       >
         {% assign skip_card_product_styles = false %}
         {% for recommendation in recommendations.products %}
+          {% if recommendation.available %}
           <li class="grid__item">
             {% render 'card-product',
               card_product: recommendation,
@@ -49,6 +50,7 @@
               product_view_context: 'recommendation'
             %}
           </li>
+          {% endif %}
           {%- assign skip_card_product_styles = true -%}
         {% endfor %}
       </ul>

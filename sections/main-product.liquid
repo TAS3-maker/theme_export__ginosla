@@ -111,7 +111,8 @@
                     {%- render 'price',
                       product: product,
                       use_variant: true,
-                      show_badges: true,
+                      show_badges: false,
+                      show_compare_at_price: false,
                       price_class: 'price--large'
                     -%}
                   </div>
@@ -597,6 +598,7 @@
                                       limit: block.settings.products_per_page
                                       offset: continue
                                     -%}
+                                      {%- if product.available -%}
                                       <li>
                                         {%- if block.settings.enable_quick_add -%}
                                           {% assign quick_add = 'standard' %}
@@ -615,6 +617,7 @@
                                           horizontal_quick_add: true
                                         %}
                                       </li>
+                                      {%- endif -%}
                                       {%- assign skip_card_product_styles = true -%}
                                     {%- endfor -%}
                                   </ul>

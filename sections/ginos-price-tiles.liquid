@@ -1,0 +1,160 @@
+<section
+  class="ginos-section ginos-price-section"
+  style="--ginos-page-width: {{ section.settings.page_width }}px;"
+  data-count-suffix="{{ section.settings.count_suffix | escape }}"
+  data-count-loading-label="{{ section.settings.count_loading_label | escape }}"
+  data-count-error-label="{{ section.settings.count_error_label | escape }}"
+>
+  <div class="ginos-price-tiles">
+    {%- for block in section.blocks -%}
+      {%- liquid
+        assign tile_image = block.settings.image
+        if tile_image == blank and block.settings.collection != blank
+          assign tile_image = block.settings.collection.image
+        endif
+      -%}
+      <a
+        class="ginos-price-tile"
+        href="{{ block.settings.collection.url | default: routes.all_products_collection_url }}"
+        style="--tile-color: {{ block.settings.background_color }}; --tile-ink: {{ block.settings.text_color }};"
+        {{ block.shopify_attributes }}
+      >
+        {%- if tile_image != blank -%}
+          {{
+            tile_image
+            | image_url: width: 900
+            | image_tag:
+              class: 'ginos-price-tile__image',
+              loading: 'lazy',
+              widths: '360, 540, 720, 900',
+              sizes: '(min-width: 761px) 33vw, 33vw'
+          }}
+        {%- endif -%}
+        <span class="ginos-price-tile__price">{{ block.settings.price | escape }}</span>
+        <span class="ginos-price-tile__caption">{{ block.settings.caption | escape }}</span>
+        {%- if block.settings.collection != blank -%}
+          <span
+            class="ginos-price-tile__count"
+            data-ginos-tier-count
+            data-default-count="{{ block.settings.collection.products_count }}"
+            aria-live="polite"
+          >
+            {{ block.settings.collection.products_count }} {{ section.settings.count_suffix | escape }}
+          </span>
+        {%- endif -%}
+      </a>
+    {%- endfor -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Price tiers",
+  "tag": "section",
+  "class": "ginos-price-tiles-section",
+  "max_blocks": 3,
+  "settings": [
+    {
+      "type": "range",
+      "id": "page_width",
+      "label": "Content width",
+      "min": 900,
+      "max": 1440,
+      "step": 20,
+      "unit": "px",
+      "default": 1240
+    },
+    {
+      "type": "text",
+      "id": "count_suffix",
+      "label": "Product count suffix",
+      "default": "styles"
+    },
+    {
+      "type": "text",
+      "id": "count_loading_label",
+      "label": "Count loading label",
+      "default": "Updating counts..."
+    },
+    {
+      "type": "text",
+      "id": "count_error_label",
+      "label": "Count error label",
+      "default": "Unavailable"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "price_tier",
+      "name": "Price tile",
+      "settings": [
+        {
+          "type": "text",
+          "id": "price",
+          "label": "Price label",
+          "default": "$5"
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "label": "Caption",
+          "default": "Big steals, tiny price"
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "color",
+          "id": "background_color",
+          "label": "Background color",
+          "default": "#FF4F7B"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text color",
+          "default": "#FFFFFF"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Price tiers",
+      "blocks": [
+        {
+          "type": "price_tier",
+          "settings": {
+            "price": "$5",
+            "caption": "Big steals, tiny price",
+            "background_color": "#FF4F7B"
+          }
+        },
+        {
+          "type": "price_tier",
+          "settings": {
+            "price": "$10",
+            "caption": "Everyday favorites",
+            "background_color": "#7C4DFF"
+          }
+        },
+        {
+          "type": "price_tier",
+          "settings": {
+            "price": "$15",
+            "caption": "Coats, sets & dresses",
+            "background_color": "#00A37A"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

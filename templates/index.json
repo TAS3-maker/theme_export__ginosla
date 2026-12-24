@@ -1,75 +1,96 @@
 {
   "sections": {
-    "image_banner": {
-      "type": "image-banner",
+    "price-tiers": {
+      "type": "ginos-price-tiles",
       "blocks": {
-        "heading": {
-          "type": "heading",
+        "price-5": {
+          "type": "price_tier",
           "settings": {
-            "heading": "Browse our latest products",
-            "heading_size": "h0"
+            "price": "$5",
+            "caption": "Big steals, tiny price",
+            "collection": "5-shop",
+            "background_color": "#FF4F7B",
+            "text_color": "#FFFFFF"
           }
         },
-        "button": {
-          "type": "buttons",
+        "price-10": {
+          "type": "price_tier",
           "settings": {
-            "button_label_1": "Shop all",
-            "button_link_1": "shopify://collections/all",
-            "button_style_secondary_1": true,
-            "button_label_2": "",
-            "button_link_2": "",
-            "button_style_secondary_2": false
+            "price": "$10",
+            "caption": "Everyday favorites",
+            "collection": "10-shop",
+            "background_color": "#7C4DFF",
+            "text_color": "#FFFFFF"
+          }
+        },
+        "price-15": {
+          "type": "price_tier",
+          "settings": {
+            "price": "$15",
+            "caption": "Coats, sets & dresses",
+            "collection": "15-shop",
+            "background_color": "#00A37A",
+            "text_color": "#FFFFFF"
           }
         }
       },
       "block_order": [
-        "heading",
-        "button"
+        "price-5",
+        "price-10",
+        "price-15"
       ],
       "settings": {
-        "image_overlay_opacity": 40,
-        "image_height": "large",
-        "desktop_content_position": "bottom-center",
-        "show_text_box": false,
-        "image_behavior": "none",
-        "desktop_content_alignment": "center",
-        "color_scheme": "scheme-3",
-        "mobile_content_alignment": "center",
-        "stack_images_on_mobile": false,
-        "show_text_below": false
+        "page_width": 1240
       }
     },
-    "featured_collection": {
-      "type": "featured-collection",
+    "store-benefits": {
+      "type": "ginos-trust-bar",
+      "blocks": {
+        "shipping": {
+          "type": "benefit",
+          "settings": {
+            "heading": "🚚 Free shipping over $50",
+            "text": "That's just 4 items at $15"
+          }
+        },
+        "returns": {
+          "type": "benefit",
+          "settings": {
+            "heading": "↩️ Easy 30-day returns",
+            "text": "Didn't fit? Send it back"
+          }
+        },
+        "sizes": {
+          "type": "benefit",
+          "settings": {
+            "heading": "📏 Sizes S–3X",
+            "text": "Missy and plus sizes, same low price"
+          }
+        }
+      },
+      "block_order": [
+        "shipping",
+        "returns",
+        "sizes"
+      ],
       "settings": {
-        "title": "Featured products",
-        "heading_size": "h2",
-        "description": "",
-        "show_description": false,
-        "description_style": "body",
+        "background_color": "#F6F5F2",
+        "text_color": "#111111"
+      }
+    },
+    "shop-products": {
+      "type": "ginos-product-grid",
+      "settings": {
+        "heading": "Shop all",
         "collection": "all",
-        "products_to_show": 8,
-        "columns_desktop": 4,
-        "color_scheme": "scheme-1",
-        "full_width": false,
-        "show_view_all": true,
-        "view_all_style": "solid",
-        "enable_desktop_slider": false,
-        "swipe_on_mobile": false,
-        "image_ratio": "adapt",
-        "image_shape": "default",
-        "show_secondary_image": true,
-        "show_vendor": false,
-        "show_rating": false,
-        "quick_add": "none",
-        "columns_mobile": "2",
-        "padding_top": 44,
-        "padding_bottom": 36
+        "empty_message": "No products in this collection.",
+        "choose_collection_message": "Choose a collection in the theme editor to show products."
       }
     }
   },
   "order": [
-    "image_banner",
-    "featured_collection"
+    "price-tiers",
+    "store-benefits",
+    "shop-products"
   ]
 }

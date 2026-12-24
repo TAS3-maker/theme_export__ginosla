@@ -11,6 +11,8 @@
   @param {boolean} [lazy_load] - Whether to lazy-load product images. Defaults to `true`.
   @param {boolean} [skip_styles] - Whether to omit the component styles. Defaults to `false`.
   @param {string} [quick_add] - The quick-add behavior. Allowed values are `none`, `standard`, and `bulk`. Defaults to `none`.
+  @param {string} [quick_add_label] - The label for the Ginos quick-view trigger.
+  @param {boolean} [ginos_quick_view] - Whether to use the Ginos quick-view trigger instead of Dawn quick-add.
   @param {string} [section_id] - The section ID used to namespace card and quick-add element IDs.
   @param {boolean} [horizontal_class] - Whether to add the `card--horizontal` class. Defaults to `false`.
   @param {boolean} [horizontal_quick_add] - Whether to use horizontal quick-add styles. Defaults to `false`.
@@ -109,6 +111,27 @@
                 {%- endif -%}
               </div>
             </div>
+            {%- liquid
+              assign tier_price = card_product.price | divided_by: 100.0
+              if tier_price <= 7.5
+                assign tier_class = '5'
+                assign tier_label = '$5'
+              elsif tier_price <= 12.5
+                assign tier_class = '10'
+                assign tier_label = '$10'
+              else
+                assign tier_class = '15'
+                assign tier_label = '$15'
+              endif
+            -%}
+            <span class="ginos-tier-badge ginos-tier-badge--{{ tier_class }}">{{ tier_label }}</span>
+            {%- assign selected_variant = card_product.selected_or_first_available_variant -%}
+            {%- if selected_variant.inventory_management == 'shopify'
+              and selected_variant.inventory_quantity > 0
+              and selected_variant.inventory_quantity <= 3
+            -%}
+              <span class="ginos-low-stock">Only a few left</span>
+            {%- endif -%}
           {%- endif -%}
           <div class="card__content">
             <div class="card__information">
@@ -122,7 +145,7 @@
                   href="{{ card_product.url }}"
                   id="StandardCardNoMediaLink-{{ section_id }}-{{ card_product.id }}"
                   class="full-unstyled-link"
-                  aria-labelledby="StandardCardNoMediaLink-{{ section_id }}-{{ card_product.id }}{% if card_product.available == false or card_product.compare_at_price > card_product.price %} NoMediaStandardBadge-{{ section_id }}-{{ card_product.id }}{% endif %}"
+                  aria-labelledby="StandardCardNoMediaLink-{{ section_id }}-{{ card_product.id }}{% if card_product.available == false %} NoMediaStandardBadge-{{ section_id }}-{{ card_product.id }}{% endif %}"
                 >
                   {{ card_product.title | escape }}
                 </a>
@@ -135,13 +158,6 @@
                   class="badge badge--bottom-left color-{{ settings.sold_out_badge_color_scheme }}"
                 >
                   {{- 'products.product.sold_out' | t -}}
-                </span>
-              {%- elsif card_product.compare_at_price > card_product.price and card_product.available -%}
-                <span
-                  id="NoMediaStandardBadge-{{ section_id }}-{{ card_product.id }}"
-                  class="badge badge--bottom-left color-{{ settings.sale_badge_color_scheme }}"
-                >
-                  {{- 'products.product.on_sale' | t -}}
                 </span>
               {%- endif -%}
             </div>
@@ -159,7 +175,7 @@
                 href="{{ card_product.url }}"
                 id="CardLink-{{ section_id }}-{{ card_product.id }}"
                 class="full-unstyled-link"
-                aria-labelledby="CardLink-{{ section_id }}-{{ card_product.id }}{% if card_product.available == false or card_product.compare_at_price > card_product.price %} Badge-{{ section_id }}-{{ card_product.id }}{% endif %}"
+                aria-labelledby="CardLink-{{ section_id }}-{{ card_product.id }}{% if card_product.available == false %} Badge-{{ section_id }}-{{ card_product.id }}{% endif %}"
               >
                 {{ card_product.title | escape }}
               </a>
@@ -208,7 +224,35 @@
                 </p>
               {%- endif -%}
 
-              {% render 'price', product: card_product, price_class: '', show_compare_at_price: true %}
+              {% render 'price', product: card_product, price_class: '', show_compare_at_price: false %}
+              {%- if ginos_quick_view -%}
+                {%- assign ginos_color_count = 0 -%}
+                {%- assign ginos_size_values = '' -%}
+                {%- for option in card_product.options_with_values -%}
+                  {%- assign ginos_option_name = option.name | downcase -%}
+                  {%- if ginos_option_name contains 'color' or ginos_option_name contains 'colour' -%}
+                    {%- assign ginos_color_count = option.values.size -%}
+                  {%- elsif ginos_option_name contains 'size' -%}
+                    {%- assign ginos_size_values = option.values | join: ' ' -%}
+                  {%- endif -%}
+                {%- endfor -%}
+                {%- if ginos_color_count > 0 or ginos_size_values != blank -%}
+                  <div class="ginos-card-variants">
+                    {%- if ginos_color_count > 0 -%}
+                      <span>
+                        {{- ginos_color_count }}
+                        {% if ginos_color_count == 1 %}color{% else %}colors{% endif -%}
+                      </span>
+                    {%- endif -%}
+                    {%- if ginos_color_count > 0 and ginos_size_values != blank -%}
+                      <span> · </span>
+                    {%- endif -%}
+                    {%- if ginos_size_values != blank -%}
+                      <span>{{ ginos_size_values | escape }}</span>
+                    {%- endif -%}
+                  </div>
+                {%- endif -%}
+              {%- endif -%}
               {%- if card_product.quantity_price_breaks_configured? -%}
                 {% if card_product.variants_count == 1 and quick_add == 'bulk' %}
                   {% liquid
@@ -293,7 +337,7 @@
             </div>
           </div>
           {% assign product_form_id = 'quick-add-' | append: section_id | append: card_product.id %}
-          {% if quick_add == 'standard' %}
+          {% if quick_add == 'standard' and ginos_quick_view != true %}
             <div class="quick-add no-js-hidden">
               {%- liquid
                 assign qty_rules = false
@@ -516,7 +560,7 @@
                           <a href="{{ card_product.url }}" class="full-unstyled-link">
                             <h3>{{ card_product.title | escape }}</h3>
                           </a>
-                          {% render 'price', product: card_product, price_class: '', show_compare_at_price: true %}
+                          {% render 'price', product: card_product, price_class: '', show_compare_at_price: false %}
                           {%- if card_product.quantity_price_breaks_configured? -%}
                             <div class="card__information-volume-pricing-note">
                               <span class="caption">{{ 'products.product.volume_pricing.note' | t }}</span>
@@ -531,7 +575,7 @@
                               {{ card_product.title | escape }}
                             </h3>
                           </a>
-                          {% render 'price', product: card_product, price_class: '', show_compare_at_price: true %}
+                          {% render 'price', product: card_product, price_class: '', show_compare_at_price: false %}
                           {%- if card_product.quantity_price_breaks_configured? -%}
                             <div class="card__information-volume-pricing-note">
                               <span class="caption">{{ 'products.product.volume_pricing.note' | t }}</span>
@@ -560,17 +604,23 @@
               >
                 {{- 'products.product.sold_out' | t -}}
               </span>
-            {%- elsif card_product.compare_at_price > card_product.price and card_product.available -%}
-              <span
-                id="Badge-{{ section_id }}-{{ card_product.id }}"
-                class="badge badge--bottom-left color-{{ settings.sale_badge_color_scheme }}"
-              >
-                {{- 'products.product.on_sale' | t -}}
-              </span>
             {%- endif -%}
           </div>
         </div>
       </div>
+      {%- if quick_add == 'standard' and ginos_quick_view -%}
+        <div class="ginos-quick-view-overlay">
+          <button
+            type="button"
+            class="button button--secondary ginos-quick-view-trigger"
+            data-ginos-quick-view
+            data-product-url="{{ card_product.url }}"
+            aria-label="{{ quick_add_label | default: '+ Quick add' | append: ': ' | append: card_product.title | escape }}"
+          >
+            {{ quick_add_label | default: '+ Quick add' | escape }}
+          </button>
+        </div>
+      {%- endif -%}
     </div>
   </product-component>
 {%- else -%}
@@ -620,7 +670,7 @@
               <span class="visually-hidden">{{ 'accessibility.vendor' | t }}</span>
               <div class="caption-with-letter-spacing light">{{ 'products.product.vendor' | t }}</div>
             {%- endif -%}
-            {% render 'price', placeholder: placeholder, show_compare_at_price: true %}
+            {% render 'price', placeholder: placeholder, show_compare_at_price: false %}
           </div>
         </div>
       </div>

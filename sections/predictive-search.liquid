@@ -130,6 +130,7 @@
               aria-labelledby="predictive-search-products"
             >
               {%- for product in predictive_search.resources.products -%}
+                {%- if product.available -%}
                 <li
                   id="predictive-search-option-product-{{ forloop.index }}"
                   class="predictive-search__list-item"
@@ -147,6 +148,7 @@
                           class="predictive-search__image"
                           src="{{ product.featured_media | image_url: width: 150 }}"
                           alt="{{ product.featured_media.alt | escape }}"
+                          loading="lazy"
                           width="50"
                           height="{{ 50 | divided_by: product.featured_media.preview_image.aspect_ratio }}"
                         >
@@ -166,6 +168,7 @@
                     </a>
                   </product-component>
                 </li>
+                {%- endif -%}
               {%- endfor -%}
             </ul>
           </div>

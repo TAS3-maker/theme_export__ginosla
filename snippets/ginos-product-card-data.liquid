@@ -1,0 +1,23 @@
+{%- assign ginos_product_sizes = '' -%}
+{%- assign ginos_product_is_plus_size = false -%}
+{%- if product.title contains 'Plus Size' -%}
+  {%- assign ginos_product_is_plus_size = true -%}
+{%- endif -%}
+{%- for option in product.options_with_values -%}
+  {%- assign option_name = option.name | downcase -%}
+  {%- if option_name contains 'size' -%}
+    {%- for value in option.values -%}
+      {%- assign ginos_product_sizes = ginos_product_sizes | append: value | append: '|' -%}
+      {%- assign normalized_size = value | upcase -%}
+      {%- if normalized_size == '1X' or normalized_size == '2X' or normalized_size == '3X' or normalized_size == '4X' -%}
+        {%- assign ginos_product_is_plus_size = true -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- capture ginos_product_collection_handles -%}
+  {%- for product_collection in product.collections -%}
+    {{- product_collection.handle -}}|
+  {%- endfor -%}
+{%- endcapture -%}
+data-product-sizes="{{ ginos_product_sizes | escape }}" data-product-collections="{{ ginos_product_collection_handles | escape }}" data-plus-size="{{ ginos_product_is_plus_size }}"

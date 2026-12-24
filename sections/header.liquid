@@ -280,9 +280,20 @@
           </localization-form>
         {%- endif -%}
       </div>
+      <form class="ginos-header-search" action="{{ routes.search_url }}" method="get" role="search">
+        <input type="hidden" name="options[prefix]" value="last">
+        <label class="visually-hidden" for="GinosHeaderSearch">{{ 'general.search.search' | t }}</label>
+        <input
+          id="GinosHeaderSearch"
+          type="search"
+          name="q"
+          value="{{ search.terms | escape }}"
+          placeholder="{{ section.settings.search_placeholder | escape }}"
+        >
+      </form>
       {% render 'header-search', input_id: 'Search-In-Modal' %}
 
-      {%- if shop.customer_accounts_enabled -%}
+      {%- if shop.customer_accounts_enabled and section.settings.show_account_link -%}
         <shopify-account
           menu="{{ settings.customer_account_menu | default: 'customer-account-main-menu' }}"
           class="header__icon header__icon--account link focus-inset"
@@ -300,23 +311,33 @@
       {%- endfor -%}
 
       <a href="{{ routes.cart_url }}" class="header__icon header__icon--cart link focus-inset" id="cart-icon-bubble">
-        {% if cart == empty %}
-          <span class="svg-wrapper">{{ 'icon-cart-empty.svg' | inline_asset_content }}</span>
-        {% else %}
-          <span class="svg-wrapper">{{ 'icon-cart.svg' | inline_asset_content }}</span>
-        {% endif %}
+        <span class="svg-wrapper">{{ 'icon-cart.svg' | inline_asset_content }}</span>
         <span class="visually-hidden">{{ 'templates.cart.cart' | t }}</span>
-        {%- if cart != empty -%}
-          <div class="cart-count-bubble">
-            {%- if cart.item_count < 100 -%}
-              <span aria-hidden="true">{{ cart.item_count }}</span>
-            {%- endif -%}
-            <span class="visually-hidden">{{ 'sections.header.cart_count' | t: count: cart.item_count }}</span>
-          </div>
-        {%- endif -%}
+        <span class="ginos-bag-label">Bag</span>
+        <span class="cart-count-bubble">
+          <span aria-hidden="true">{{ cart.item_count }}</span>
+          <span class="visually-hidden">{{ 'sections.header.cart_count' | t: count: cart.item_count }}</span>
+        </span>
       </a>
     </div>
   </header>
+  {%- if section.settings.menu != blank -%}
+    <nav class="ginos-mobile-categories" aria-label="{{ 'sections.header.menu' | t | escape }}">
+      <div class="ginos-mobile-categories__list">
+        {%- for link in section.settings.menu.links -%}
+          <a
+            class="ginos-mobile-categories__link{% if link.url == routes.all_products_collection_url %} is-active{% endif %}"
+            href="{{ link.url }}"
+            {% if link.url == routes.all_products_collection_url %}
+              aria-current="true"
+            {% endif %}
+          >
+            {{ link.title | escape }}
+          </a>
+        {%- endfor -%}
+      </div>
+    </nav>
+  {%- endif -%}
 </{{ header_tag }}>
 
 {%- if settings.cart_type == 'notification' -%}
@@ -550,6 +571,18 @@
       "id": "menu",
       "default": "main-menu",
       "label": "t:sections.header.settings.menu.label"
+    },
+    {
+      "type": "text",
+      "id": "search_placeholder",
+      "label": "Search placeholder",
+      "default": "Search dresses, leggings, coats..."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_account_link",
+      "label": "Show account link",
+      "default": false
     },
     {
       "type": "select",

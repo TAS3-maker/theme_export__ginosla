@@ -1,0 +1,84 @@
+<section class="ginos-section ginos-trust-section">
+  <div class="ginos-trust-grid">
+    {%- for block in section.blocks -%}
+      <div
+        class="ginos-trust-card"
+        style="--trust-background: {{ section.settings.background_color }}; --trust-foreground: {{ section.settings.text_color }};"
+        {{ block.shopify_attributes }}
+      >
+        <strong class="ginos-trust-card__heading">{{ block.settings.heading | escape }}</strong>
+        <span class="ginos-trust-card__text">{{ block.settings.text | escape }}</span>
+      </div>
+    {%- endfor -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Store benefits",
+  "tag": "section",
+  "class": "ginos-trust-bar-section",
+  "settings": [
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Card background",
+      "default": "#F6F5F2"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#111111"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "benefit",
+      "name": "Benefit",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "🚚 Free shipping over $50"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "That's just 4 items at $15"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Store benefits",
+      "blocks": [
+        {
+          "type": "benefit",
+          "settings": {
+            "heading": "🚚 Free shipping over $50",
+            "text": "That's just 4 items at $15"
+          }
+        },
+        {
+          "type": "benefit",
+          "settings": {
+            "heading": "↩️ Easy 30-day returns",
+            "text": "Didn't fit? Send it back"
+          }
+        },
+        {
+          "type": "benefit",
+          "settings": {
+            "heading": "📏 Sizes S–3X",
+            "text": "Missy and plus sizes, same low price"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

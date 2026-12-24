@@ -76,6 +76,30 @@
           </span>
         </button>
       </div>
+      {%- liquid
+        assign free_shipping_threshold = settings.cart_free_shipping_threshold | default: 50 | times: 100
+        assign shipping_progress = cart.total_price | times: 100.0 | divided_by: free_shipping_threshold | at_most: 100
+        assign shipping_remaining = free_shipping_threshold | minus: cart.total_price | at_least: 0
+      -%}
+      {%- if cart != empty -%}
+        <div class="ginos-shipping-progress" role="status">
+          {%- if shipping_remaining == 0 -%}
+            <p>🎉 You unlocked <strong>FREE shipping!</strong></p>
+          {%- else -%}
+            <p>You're <strong>{{ shipping_remaining | money }}</strong> away from free shipping</p>
+          {%- endif -%}
+          <div
+            class="ginos-shipping-progress__track"
+            role="progressbar"
+            aria-label="Free shipping progress"
+            aria-valuemin="0"
+            aria-valuemax="{{ free_shipping_threshold }}"
+            aria-valuenow="{{ cart.total_price }}"
+          >
+            <span style="width: {{ shipping_progress }}%;"></span>
+          </div>
+        </div>
+      {%- endif -%}
       <cart-drawer-items
         view-event-payload="{{ cart | standard_event_data: 'view', context: 'dialog' | escape }}"
         view-event-trigger="manual"
@@ -487,6 +511,63 @@
           <div id="CartDrawer-CartErrors" role="alert"></div>
         </form>
       </cart-drawer-items>
+      {%- if cart != empty and shipping_remaining > 0 and settings.cart_drawer_collection != blank -%}
+        {%- assign upsell_product = blank -%}
+        {%- for candidate in settings.cart_drawer_collection.products limit: 12 -%}
+          {%- if candidate.available -%}
+            {%- assign candidate_in_cart = false -%}
+            {%- for cart_item in cart.items -%}
+              {%- if cart_item.product_id == candidate.id -%}
+                {%- assign candidate_in_cart = true -%}
+                {%- break -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {%- unless candidate_in_cart -%}
+              {%- assign upsell_product = candidate -%}
+              {%- break -%}
+            {%- endunless -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- if upsell_product != blank -%}
+          <div class="ginos-cart-upsell">
+            <p class="ginos-cart-upsell__heading">Add one more</p>
+            <div class="ginos-cart-upsell__product">
+              {%- if upsell_product.featured_image != blank -%}
+                {{
+                  upsell_product.featured_image
+                  | image_url: width: 180
+                  | image_tag:
+                    class: 'ginos-cart-upsell__image',
+                    loading: 'lazy',
+                    widths: '90, 180',
+                    sizes: '90px'
+                }}
+              {%- endif -%}
+              <div class="ginos-cart-upsell__details">
+                <a href="{{ upsell_product.url }}">{{ upsell_product.title | escape }}</a>
+                <span>{{ upsell_product.price | money }}</span>
+              </div>
+              {%- if upsell_product.has_only_default_variant -%}
+                {%- assign upsell_form_id = 'CartDrawerUpsell-' | append: upsell_product.id -%}
+                <product-form>
+                  {%- form 'product',
+                    upsell_product,
+                    id: upsell_form_id,
+                    class: 'ginos-cart-upsell__form',
+                    novalidate: 'novalidate',
+                    data-type: 'add-to-cart-form'
+                  -%}
+                    <input type="hidden" name="id" value="{{ upsell_product.selected_or_first_available_variant.id }}">
+                    <button class="button button--secondary" type="submit">+ Add</button>
+                  {%- endform -%}
+                </product-form>
+              {%- else -%}
+                <a class="button button--secondary" href="{{ upsell_product.url }}">Choose options</a>
+              {%- endif -%}
+            </div>
+          </div>
+        {%- endif -%}
+      {%- endif -%}
       <div class="drawer__footer">
         {%- if settings.show_cart_note -%}
           <details id="Details-CartDrawer">

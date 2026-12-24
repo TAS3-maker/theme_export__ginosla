@@ -484,7 +484,7 @@
           "settings": {
             "text": {
               "label": "Text",
-              "default": "Welcome to our store"
+              "default": "<p>🚚 <strong>FREE SHIPPING</strong> on orders $50+ · Every item just <strong>$5, $10 or $15</strong></p>"
             },
             "text_alignment": {
               "label": "Text alignment",
