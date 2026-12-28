@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "main": {
@@ -26,7 +35,15 @@
           "type": "buy_buttons",
           "settings": {
             "show_dynamic_checkout": true,
-            "show_gift_card_recipient": true
+            "show_gift_card_recipient": true,
+            "show_physical_stores": true
+          }
+        },
+        "shipping_note": {
+          "type": "text",
+          "settings": {
+            "text": "🚚 Free shipping on orders $50+ · ↩️ Free 30-day returns · 📦 Ships in 1–2 business days",
+            "text_style": "body"
           }
         },
         "description": {
@@ -37,13 +54,6 @@
           "type": "share",
           "settings": {
             "share_label": "Share"
-          }
-        },
-        "shipping_note": {
-          "type": "text",
-          "settings": {
-            "text": "🚚 Free shipping on orders $50+ · ↩️ Free 30-day returns · 📦 Ships in 1–2 business days",
-            "text_style": "body"
           }
         }
       },
@@ -63,7 +73,7 @@
         "media_size": "large",
         "constrain_to_viewport": true,
         "media_fit": "contain",
-        "gallery_layout": "stacked",
+        "gallery_layout": "thumbnail",
         "mobile_thumbnails": "show",
         "media_position": "left",
         "image_zoom": "lightbox",
@@ -76,6 +86,10 @@
     "disclosures": {
       "type": "disclosures",
       "settings": {
+        "heading": "Disclosures",
+        "heading_size": "h2",
+        "open_by_default": false,
+        "color_scheme": "",
         "padding_top": 36,
         "padding_bottom": 0
       }
