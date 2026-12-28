@@ -41,9 +41,16 @@
         },
         "shipping_note": {
           "type": "text",
+          "disabled": true,
           "settings": {
             "text": "🚚 Free shipping on orders $50+ &nbsp;↩️ Free 30-day returns · 📦 Ships in 1–2 business days",
             "text_style": "body"
+          }
+        },
+        "custom_liquid_7U7beE": {
+          "type": "custom_liquid",
+          "settings": {
+            "custom_liquid": "<p>\n  🚚 Free shipping on orders $50+<br>\n  ↩️ Free 30-day returns<br>\n  📦 Ships in 1–2 business days\n</p>"
           }
         },
         "description": {
@@ -73,6 +80,7 @@
         "quantity_selector",
         "buy_buttons",
         "shipping_note",
+        "custom_liquid_7U7beE",
         "description",
         "collapsible_tab_XMkJpd",
         "share"
