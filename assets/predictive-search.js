@@ -1,6 +1,7 @@
 class PredictiveSearch extends SearchForm {
   constructor() {
     super();
+    this.removeAttribute('loading');
     this.cachedResults = {};
     this.predictiveSearchResults = this.querySelector('[data-predictive-search]');
     this.allPredictiveSearchInstances = document.querySelectorAll('predictive-search');
@@ -14,7 +15,6 @@ class PredictiveSearch extends SearchForm {
   setupEventListeners() {
     this.input.form.addEventListener('submit', this.onFormSubmit.bind(this));
 
-    this.input.addEventListener('input', this.clearResults.bind(this));
     this.input.addEventListener('focus', this.onFocus.bind(this));
     this.addEventListener('focusout', this.onFocusOut.bind(this));
     this.addEventListener('keyup', this.onKeyup.bind(this));
@@ -25,20 +25,19 @@ class PredictiveSearch extends SearchForm {
     return this.input.value.trim();
   }
 
-  clearResults() {
-    this.abortController.abort();
-    this.abortController = new AbortController();
-    this.predictiveSearchResults.innerHTML = '';
-    this.close();
-  }
-
   onChange() {
     super.onChange();
     const newSearchTerm = this.getQuery();
-    this.clearResults();
+    if (!this.searchTerm || !newSearchTerm.startsWith(this.searchTerm)) {
+      this.querySelector('#predictive-search-results-groups-wrapper')?.remove();
+    }
+
+    this.updateSearchForTerm(this.searchTerm, newSearchTerm);
     this.searchTerm = newSearchTerm;
 
     if (!this.searchTerm.length) {
+      this.abortController.abort();
+      this.abortController = new AbortController();
       this.close(true);
       return;
     }
@@ -60,6 +59,15 @@ class PredictiveSearch extends SearchForm {
     }
   }
 
+  updateSearchForTerm(previousTerm, newTerm) {
+    const searchForTextElement = this.querySelector('[data-predictive-search-search-for-text]');
+    const currentButtonText = searchForTextElement?.innerText;
+    if (currentButtonText) {
+      if (currentButtonText.match(new RegExp(previousTerm, 'g')).length > 1) return;
+      searchForTextElement.innerText = currentButtonText.replace(previousTerm, newTerm);
+    }
+  }
+
   onFocus() {
     const currentSearchTerm = this.getQuery();
 
@@ -69,7 +77,7 @@ class PredictiveSearch extends SearchForm {
       // Search term was changed from other search input, treat it as a user change
       this.onChange();
     } else if (this.getAttribute('results') === 'true') {
-      if (this.predictiveSearchResults.querySelector('#predictive-search-results-products-list li')) this.open();
+      this.open();
     } else {
       this.getSearchResults(this.searchTerm);
     }
@@ -157,6 +165,7 @@ class PredictiveSearch extends SearchForm {
   getSearchResults(searchTerm) {
     this.abortController.abort();
     this.abortController = new AbortController();
+    const requestController = this.abortController;
     const queryKey = searchTerm.replace(' ', '-').toLowerCase();
     this.setLiveRegionLoadingState();
 
@@ -170,9 +179,9 @@ class PredictiveSearch extends SearchForm {
     const searchDeferred = this.dispatchSearchUpdateEvent(searchTerm);
 
     fetch(
-      `${routes.predictive_search_url}?q=${encodeURIComponent(searchTerm)}&resources[type]=product&section_id=predictive-search`,
+      `${routes.predictive_search_url}?q=${encodeURIComponent(searchTerm)}&resources[type]=query,product&resources[limit]=5&resources[limit_scope]=each&section_id=predictive-search`,
       {
-        signal: this.abortController.signal,
+        signal: requestController.signal,
       }
     )
       .then((response) => {
@@ -205,6 +214,9 @@ class PredictiveSearch extends SearchForm {
         searchDeferred?.reject(error);
         this.close();
         throw error;
+      })
+      .finally(() => {
+        if (this.abortController === requestController) this.removeAttribute('loading');
       });
   }
 
@@ -248,11 +260,6 @@ class PredictiveSearch extends SearchForm {
     this.setAttribute('results', true);
 
     this.setLiveRegionResults();
-    if (!this.predictiveSearchResults.querySelector('#predictive-search-results-products-list li')) {
-      this.close();
-      return;
-    }
-
     this.open();
   }
 

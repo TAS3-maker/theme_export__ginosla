@@ -38,16 +38,27 @@ if (section && section.querySelector('.ginos-product-grid')) {
   let activeCategoryLabel = '';
   let activeTier = '';
   let activeCollectionUrl = defaultCollectionUrl;
-  let activeCollectionSectionId = '';
   let activeCollectionCount = Number(grid.dataset.productCount) || initialCount;
   let currentPage = Number(grid.dataset.currentPage) || 1;
   let totalPages = Number(grid.dataset.totalPages) || 1;
   let collectionRequest = 0;
+  const collectionPageCache = new Map();
+  const collectionPageRequests = new Map();
   let loadingMore = false;
 
   const collectionHandle = (href) => {
     const match = new URL(href, location.origin).pathname.match(/^\/collections\/([^/]+)\/?$/);
     return match ? match[1] : '';
+  };
+
+  const updateCategoryNavigation = (category) => {
+    categoryLinks.forEach((link) => {
+      const handle = collectionHandle(link.href);
+      const active = handle && (category ? handle === category : handle === 'all');
+      link.classList.toggle('is-active', Boolean(active));
+      if (active) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
   };
 
   const priceTileSection = document.querySelector('.ginos-price-section');
@@ -61,6 +72,35 @@ if (section && section.querySelector('.ginos-product-grid')) {
   const countSuffix = priceTileSection?.dataset.countSuffix || '';
   let countRequest = 0;
   let countController = null;
+  const priceRanges = {
+    '5-shop': { min: '0', max: '7.50' },
+    '10-shop': { min: '7.51', max: '12.50' },
+    '15-shop': { min: '12.51' },
+  };
+
+  const collectionUrlForTier = (collectionUrl, tier) => {
+    const url = new URL(collectionUrl, location.origin);
+    url.searchParams.delete('page');
+    url.searchParams.delete('section_id');
+    url.searchParams.delete('filter.v.price.gte');
+    url.searchParams.delete('filter.v.price.lte');
+
+    if (tier) {
+      const range = priceRanges[tier];
+      if (!range) throw new Error(`No price range is configured for collection "${tier}".`);
+      url.searchParams.set('filter.v.price.gte', range.min);
+      if (range.max) url.searchParams.set('filter.v.price.lte', range.max);
+    }
+
+    return `${url.pathname}${url.search}`;
+  };
+
+  const cancelPriceTileCountRequest = () => {
+    countRequest += 1;
+    countController?.abort();
+    countController = null;
+    priceTileSection?.removeAttribute('aria-busy');
+  };
 
   const updatePriceTileCounts = async (collectionUrl) => {
     const requestId = ++countRequest;
@@ -75,11 +115,6 @@ if (section && section.querySelector('.ginos-product-grid')) {
       return;
     }
 
-    const ranges = {
-      '5-shop': { min: '0', max: '7.50' },
-      '10-shop': { min: '7.51', max: '12.50' },
-      '15-shop': { min: '12.51' },
-    };
     const controller = new AbortController();
     countController = controller;
     priceTileSection?.setAttribute('aria-busy', 'true');
@@ -89,7 +124,7 @@ if (section && section.querySelector('.ginos-product-grid')) {
 
     try {
       const results = await Promise.all(tierCounts.map(async ({ handle }) => {
-        const range = ranges[handle];
+        const range = priceRanges[handle];
         if (!range) throw new Error(`No price range is configured for collection "${handle}".`);
 
         const url = new URL(collectionUrl, location.origin);
@@ -138,29 +173,46 @@ if (section && section.querySelector('.ginos-product-grid')) {
 
     return {
       items: [...sourceGrid.children].filter((item) => item.matches('li')),
-      sectionId: sourceGrid.dataset.id || '',
       productCount: Number(sourceGrid.dataset.productCount) || 0,
       currentPage: Number(sourceGrid.dataset.currentPage) || requestedPage,
       totalPages: Number(sourceGrid.dataset.totalPages) || 1,
     };
   };
 
-  const fetchCollectionPage = async (collectionUrl, page, sectionId) => {
+  const fetchCollectionPage = async (collectionUrl, page) => {
     const url = new URL(collectionUrl, location.origin);
-    if (sectionId) url.searchParams.set('section_id', sectionId);
-    else url.searchParams.delete('section_id');
+    url.searchParams.set('view', 'ginos-grid');
     if (page > 1) url.searchParams.set('page', String(page));
     else url.searchParams.delete('page');
 
-    const response = await fetch(url, {
-      headers: { 'X-Requested-With': 'XMLHttpRequest' },
-    });
-
-    if (!response.ok) {
-      throw new Error(`Shopify collection request failed with status ${response.status}.`);
+    const cacheKey = url.href;
+    if (collectionPageCache.has(cacheKey)) {
+      return parseCollectionGrid(collectionPageCache.get(cacheKey), page);
     }
 
-    return parseCollectionGrid(await response.text(), page);
+    let request = collectionPageRequests.get(cacheKey);
+    if (!request) {
+      request = fetch(url, {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      }).then((response) => {
+        if (!response.ok) {
+          throw new Error(`Shopify collection request failed with status ${response.status}.`);
+        }
+
+        return response.text();
+      });
+      collectionPageRequests.set(cacheKey, request);
+    }
+
+    try {
+      const html = await request;
+      collectionPageCache.set(cacheKey, html);
+      return parseCollectionGrid(html, page);
+    } finally {
+      if (collectionPageRequests.get(cacheKey) === request) {
+        collectionPageRequests.delete(cacheKey);
+      }
+    }
   };
 
   const prepareItems = (items) => {
@@ -225,26 +277,29 @@ if (section && section.querySelector('.ginos-product-grid')) {
     }
 
     if (countLabel) {
-      const hasClientFilters = activeCategory || selectedSize || plusOnly || query;
+      const hasClientFilters =
+        selectedSize ||
+        plusOnly ||
+        query ||
+        (activeCategory && collectionHandle(activeCollectionUrl) !== activeCategory);
       countLabel.textContent = `(${hasClientFilters ? visibleCount : activeCollectionCount})`;
     }
 
     if (emptyMessage) emptyMessage.hidden = visibleCount > 0;
 
-    categoryLinks.forEach((link) => {
-      const handle = collectionHandle(link.href);
-      const active = handle && (activeCategory ? handle === activeCategory : handle === 'all');
-      link.classList.toggle('is-active', Boolean(active));
-      if (active) link.setAttribute('aria-current', 'true');
-      else link.removeAttribute('aria-current');
-    });
+    updateCategoryNavigation(activeCategory);
 
     document.querySelectorAll('.ginos-price-tile').forEach((tile) => {
       tile.classList.toggle('is-active', collectionHandle(tile.href) === activeTier);
     });
   };
 
-  const loadCollection = async (collectionUrl, tier) => {
+  const loadCollection = async (
+    collectionUrl,
+    tier,
+    category = activeCategory,
+    categoryLabel = activeCategoryLabel
+  ) => {
     const requestId = ++collectionRequest;
     loadingMore = false;
     if (loadMoreButton) {
@@ -255,17 +310,18 @@ if (section && section.querySelector('.ginos-product-grid')) {
     section.setAttribute('aria-busy', 'true');
 
     try {
-      const result = await fetchCollectionPage(collectionUrl, 1, '');
+      const result = await fetchCollectionPage(collectionUrl, 1);
       if (requestId !== collectionRequest) return;
 
       grid.replaceChildren(...prepareItems(result.items));
       syncQuickViewOverlayHeights();
       activeCollectionUrl = collectionUrl;
-      activeCollectionSectionId = result.sectionId;
       activeCollectionCount = result.productCount;
       currentPage = result.currentPage;
       totalPages = result.totalPages;
       activeTier = tier;
+      activeCategory = category;
+      activeCategoryLabel = categoryLabel;
       grid.dataset.productCount = String(activeCollectionCount);
       grid.dataset.currentPage = String(currentPage);
       grid.dataset.totalPages = String(totalPages);
@@ -273,8 +329,13 @@ if (section && section.querySelector('.ginos-product-grid')) {
         loadMoreButton.closest('[data-ginos-pagination]').hidden = currentPage >= totalPages;
       }
       updateGrid();
+      return true;
     } catch (error) {
-      if (requestId === collectionRequest) showLoadError(error);
+      if (requestId === collectionRequest) {
+        showLoadError(error);
+        updateGrid();
+      }
+      return false;
     } finally {
       if (requestId === collectionRequest) section.removeAttribute('aria-busy');
     }
@@ -292,12 +353,11 @@ if (section && section.querySelector('.ginos-product-grid')) {
     section.setAttribute('aria-busy', 'true');
 
     try {
-      const result = await fetchCollectionPage(activeCollectionUrl, nextPage, activeCollectionSectionId);
+      const result = await fetchCollectionPage(activeCollectionUrl, nextPage);
       if (requestId !== collectionRequest) return;
 
       grid.append(...prepareItems(result.items));
       syncQuickViewOverlayHeights();
-      activeCollectionSectionId = result.sectionId || activeCollectionSectionId;
       activeCollectionCount = result.productCount || activeCollectionCount;
       currentPage = result.currentPage;
       totalPages = result.totalPages;
@@ -324,10 +384,22 @@ if (section && section.querySelector('.ginos-product-grid')) {
       const handle = collectionHandle(categoryLink.href);
       if (handle) {
         event.preventDefault();
-        activeCategory = handle === 'all' ? '' : handle;
-        activeCategoryLabel = handle === 'all' ? '' : categoryLink.textContent.trim();
-        void updatePriceTileCounts(activeCategory ? categoryLink.href : '');
-        updateGrid();
+        const category = handle === 'all' ? '' : handle;
+        const categoryLabel = category ? categoryLink.textContent.trim() : '';
+        updateCategoryNavigation(category);
+        cancelPriceTileCountRequest();
+        const collectionRequestPromise = loadCollection(
+          collectionUrlForTier(category ? categoryLink.href : defaultCollectionUrl, activeTier),
+          activeTier,
+          category,
+          categoryLabel
+        );
+        const requestId = collectionRequest;
+        void collectionRequestPromise.then((loaded) => {
+          if (loaded && requestId === collectionRequest) {
+            void updatePriceTileCounts(category ? categoryLink.href : '');
+          }
+        });
         return;
       }
     }
@@ -338,7 +410,8 @@ if (section && section.querySelector('.ginos-product-grid')) {
       if (/^\d+-shop$/.test(handle)) {
         event.preventDefault();
         const tier = activeTier === handle ? '' : handle;
-        void loadCollection(tier ? tile.href : defaultCollectionUrl, tier);
+        const baseCollectionUrl = activeCategory ? activeCollectionUrl : defaultCollectionUrl;
+        void loadCollection(collectionUrlForTier(baseCollectionUrl, tier), tier);
         return;
       }
     }
@@ -369,6 +442,23 @@ if (section && section.querySelector('.ginos-product-grid')) {
     }
 
     if (event.target === sizeFilter || event.target === plusFilter) updateGrid();
+  });
+
+  categoryLinks.forEach((link) => {
+    const prefetch = () => {
+      const handle = collectionHandle(link.href);
+      if (!handle) return;
+
+      const category = handle === 'all' ? '' : handle;
+      const collectionUrl = collectionUrlForTier(
+        category ? link.href : defaultCollectionUrl,
+        activeTier
+      );
+      void fetchCollectionPage(collectionUrl, 1).catch((error) => console.error(error));
+    };
+
+    link.addEventListener('pointerenter', prefetch);
+    link.addEventListener('focus', prefetch);
   });
 
   updateGrid();

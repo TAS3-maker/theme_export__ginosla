@@ -1,4 +1,4 @@
-const ginosQuickViewSection = document.querySelector('.ginos-products-section');
+const ginosQuickViewSection = document.querySelector('.ginos-products-section, .ginos-quick-view-config');
 
 if (ginosQuickViewSection) {
   const dialog = document.createElement('dialog');

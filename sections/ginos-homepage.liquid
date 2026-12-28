@@ -211,19 +211,12 @@
         >
           {%- for product in selected_collection.products -%}
             <li class="ginos-product-grid__item" {% render 'ginos-product-card-data', product: product %}>
-              {% render 'card-product',
+              {% render 'ginos-product-card',
                 card_product: product,
-                media_aspect_ratio: 'portrait',
-                image_shape: 'default',
-                show_secondary_image: true,
-                show_vendor: false,
-                show_rating: false,
                 lazy_load: true,
                 skip_styles: skip_card_product_styles,
-                quick_add: 'standard',
                 section_id: section.id,
                 product_view_context: 'collection',
-                ginos_quick_view: true,
                 quick_add_label: section.settings.quick_add_label
               %}
             </li>

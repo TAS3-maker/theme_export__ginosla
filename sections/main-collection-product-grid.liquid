@@ -22,6 +22,9 @@
   <script src="{{ 'quick-order-list.js' | asset_url }}" defer="defer"></script>
 {%- endif -%}
 
+<script src="{{ 'ginos-quick-view.js' | asset_url }}" defer="defer"></script>
+{% render 'ginos-quick-view-config' %}
+
 {%- style -%}
   .section-{{ section.id }}-padding {
     padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
@@ -44,7 +47,7 @@
     {%- paginate collection.products by 50 -%}
       {% comment %} Sort is the first tabbable element when filter type is vertical {% endcomment %}
       {%- if section.settings.enable_sorting and section.settings.filter_type == 'vertical' -%}
-        <facet-filters-form class="facets facets-vertical-sort page-width small-hide">
+        <facet-filters-form class="facets facets-vertical-sort ginos-section small-hide">
           <form class="facets-vertical-form" id="FacetSortForm">
             <div class="facet-filters sorting caption">
               <div class="facet-filters__field">
@@ -101,13 +104,13 @@
         </facet-filters-form>
       {%- endif -%}
 
-      <div class="{% if section.settings.filter_type == 'vertical' %} facets-vertical page-width{% endif %}">
+      <div class="{% if section.settings.filter_type == 'vertical' %} facets-vertical ginos-section{% endif %}">
         {{ 'component-facets.css' | asset_url | stylesheet_tag }}
         <script src="{{ 'facets.js' | asset_url }}" defer="defer"></script>
         {%- if section.settings.enable_filtering or section.settings.enable_sorting -%}
           <aside
             aria-labelledby="verticalTitle"
-            class="facets-wrapper{% unless section.settings.enable_filtering %} facets-wrapper--no-filters{% endunless %}{% if section.settings.filter_type != 'vertical' %} page-width{% endif %}"
+            class="facets-wrapper{% unless section.settings.enable_filtering %} facets-wrapper--no-filters{% endunless %}{% if section.settings.filter_type != 'vertical' %} ginos-section{% endif %}"
             id="main-collection-filters"
             data-id="{{ section.id }}"
           >
@@ -150,7 +153,7 @@
             </div>
           {%- else -%}
             <div
-              class="collection{% if section.settings.filter_type != 'vertical' %} page-width{% endif %}"
+              class="collection{% if section.settings.filter_type != 'vertical' %} ginos-section{% endif %}"
             >
               <div class="loading-overlay gradient"></div>
               <ul
@@ -159,11 +162,7 @@
                 data-product-count="{{ collection.products_count }}"
                 data-current-page="{{ paginate.current_page }}"
                 data-total-pages="{{ paginate.pages }}"
-                class="
-                  grid product-grid grid--{{ section.settings.columns_mobile }}-col-tablet-down
-                  grid--{{ section.settings.columns_desktop }}-col-desktop
-                  {% if section.settings.quick_add == 'bulk' %} collection-quick-add-bulk{% endif %}
-                "
+                class="ginos-product-grid"
               >
                 {% assign skip_card_product_styles = false %}
                 {%- for product in collection.products -%}
@@ -179,16 +178,10 @@
                       style="--animation-order: {{ forloop.index }};"
                     {% endif %}
                   >
-                    {% render 'card-product',
+                    {% render 'ginos-product-card',
                       card_product: product,
-                      media_aspect_ratio: section.settings.image_ratio,
-                      image_shape: section.settings.image_shape,
-                      show_secondary_image: section.settings.show_secondary_image,
-                      show_vendor: section.settings.show_vendor,
-                      show_rating: section.settings.show_rating,
                       lazy_load: lazy_load,
                       skip_styles: skip_card_product_styles,
-                      quick_add: section.settings.quick_add,
                       section_id: section.id,
                       product_view_context: 'collection'
                     %}
