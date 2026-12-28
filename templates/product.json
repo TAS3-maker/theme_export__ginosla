@@ -42,7 +42,7 @@
         "shipping_note": {
           "type": "text",
           "settings": {
-            "text": "🚚 Free shipping on orders $50+ · ↩️ Free 30-day returns · 📦 Ships in 1–2 business days",
+            "text": "🚚 Free shipping on orders $50+ &nbsp;↩️ Free 30-day returns · 📦 Ships in 1–2 business days",
             "text_style": "body"
           }
         },
