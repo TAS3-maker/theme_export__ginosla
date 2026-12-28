@@ -200,26 +200,49 @@ class CartDrawerUpsell extends HTMLElement {
     formData.append('sections', drawer.getSectionsToRender().map((section) => section.id).join(','));
     formData.append('sections_url', window.location.pathname);
 
+    let addSucceeded = false;
+
     try {
-      const response = await fetch(routes.cart_add_url, {
+      const cartAddUrl = new URL(routes.cart_add_url, window.location.origin);
+      if (!cartAddUrl.pathname.endsWith('.js')) {
+        cartAddUrl.pathname = `${cartAddUrl.pathname.replace(/\/$/, '')}.js`;
+      }
+
+      const response = await fetch(cartAddUrl, {
         method: 'POST',
-        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        headers: {
+          Accept: 'application/json',
+          'X-Requested-With': 'XMLHttpRequest',
+        },
         body: formData,
       });
-      const state = await response.json();
+      let state;
+      try {
+        state = await response.json();
+      } catch {
+        throw new Error('The store returned an invalid cart response. Please try again.');
+      }
 
       if (!response.ok || state.status) {
         throw new Error(state.description || state.message || `Cart add failed with status ${response.status}.`);
       }
 
       const sectionIds = drawer.getSectionsToRender().map((section) => section.id);
-      if (!state.sections || sectionIds.some((sectionId) => !state.sections[sectionId])) {
-        throw new Error('Cart add response did not include the sections needed to refresh the drawer.');
+      addSucceeded = true;
+      let sections = state.sections;
+      if (!this.hasRequiredSections(sections, sectionIds)) {
+        sections = await this.fetchCartSections(sectionIds);
       }
 
       const cartDataPromise =
         typeof CartItems !== 'undefined' ? CartItems.fetchCartData() : Promise.resolve(null);
-      drawer.renderContents(state);
+      try {
+        drawer.renderContents({ ...state, sections });
+      } catch (renderError) {
+        console.error('Cart was updated, but its returned sections could not refresh the drawer.', renderError);
+        const freshSections = await this.fetchCartSections(sectionIds);
+        drawer.renderContents({ ...state, sections: freshSections });
+      }
 
       const cartData = await cartDataPromise;
       if (!cartData) {
@@ -238,7 +261,13 @@ class CartDrawerUpsell extends HTMLElement {
       }
     } catch (error) {
       console.error(error);
-      this.showError();
+      this.showError(
+        addSucceeded
+          ? 'Item added, but the cart could not refresh. Please close and reopen the cart.'
+          : error instanceof Error && error.message !== 'Failed to fetch'
+            ? error.message
+            : undefined,
+      );
     } finally {
       if (button.isConnected) {
         button.disabled = false;
@@ -248,10 +277,32 @@ class CartDrawerUpsell extends HTMLElement {
     }
   }
 
-  showError() {
+  hasRequiredSections(sections, sectionIds) {
+    return Boolean(
+      sections && sectionIds.every((sectionId) => typeof sections[sectionId] === 'string' && sections[sectionId]),
+    );
+  }
+
+  async fetchCartSections(sectionIds) {
+    const url = new URL(routes.cart_url, window.location.origin);
+    url.searchParams.set('sections', sectionIds.join(','));
+    const response = await fetch(url, {
+      headers: { Accept: 'application/json' },
+    });
+    const sections = await response.json();
+
+    if (!response.ok || !this.hasRequiredSections(sections, sectionIds)) {
+      throw new Error(`Cart refresh did not return all required sections (status ${response.status}).`);
+    }
+
+    return sections;
+  }
+
+  showError(message) {
     const error = this.querySelector('[data-cart-upsell-error]');
     if (!error) return;
-    error.textContent = this.dataset.errorMessage || 'This item could not be added. Please try again.';
+    error.textContent =
+      message || this.dataset.errorMessage || 'This item could not be added. Please try again.';
     error.hidden = false;
   }
 }
