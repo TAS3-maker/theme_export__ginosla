@@ -50,6 +50,15 @@
           "type": "description",
           "settings": {}
         },
+        "collapsible_tab_XMkJpd": {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "Size Chart",
+            "icon": "none",
+            "content": "<p>ALL SIZES ARE IN INCHES</p>",
+            "page": "size-chart"
+          }
+        },
         "share": {
           "type": "share",
           "settings": {
@@ -65,6 +74,7 @@
         "buy_buttons",
         "shipping_note",
         "description",
+        "collapsible_tab_XMkJpd",
         "share"
       ],
       "settings": {
