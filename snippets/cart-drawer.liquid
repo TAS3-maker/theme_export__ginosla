@@ -507,67 +507,79 @@
             <p id="CartDrawer-LineItemStatus" class="visually-hidden" aria-hidden="true" role="status">
               {{ 'accessibility.loading' | t }}
             </p>
+            {%- if cart != empty and cart.total_price < free_shipping_threshold -%}
+              {%- assign upsell_collection_handles = '5-shop,10-shop,15-shop' | split: ',' -%}
+              {%- assign upsell_product_ids = '|' -%}
+              <cart-drawer-upsell
+                class="ginos-cart-upsell"
+                data-remaining-cents="{{ shipping_remaining }}"
+                data-error-message="This item could not be added. Please try again."
+              >
+                <h3 class="ginos-cart-upsell__heading">Add one more for free shipping</h3>
+                <ul class="ginos-cart-upsell__list" data-cart-upsell-list></ul>
+                <template data-cart-upsell-candidates>
+                  {%- for collection_handle in upsell_collection_handles -%}
+                    {%- assign upsell_collection = collections[collection_handle] -%}
+                    {%- if upsell_collection != blank -%}
+                      {%- for candidate in upsell_collection.products limit: 50 -%}
+                        {%- assign candidate_key = candidate.id | prepend: '|' | append: '|' -%}
+                        {%- unless upsell_product_ids contains candidate_key -%}
+                          {%- assign candidate_in_cart = false -%}
+                          {%- for cart_item in cart.items -%}
+                            {%- if cart_item.product_id == candidate.id -%}
+                              {%- assign candidate_in_cart = true -%}
+                              {%- break -%}
+                            {%- endif -%}
+                          {%- endfor -%}
+                          {%- assign upsell_variant = candidate.selected_or_first_available_variant -%}
+                          {%- if candidate.available and candidate_in_cart == false and upsell_variant != blank and upsell_variant.available -%}
+                            {%- assign upsell_product_ids = upsell_product_ids | append: candidate.id | append: '|' -%}
+                            {%- assign upsell_image_alt = candidate.featured_image.alt | default: candidate.title -%}
+                            <li
+                              class="ginos-cart-upsell__product"
+                              data-cart-upsell-candidate
+                              data-price-cents="{{ upsell_variant.price }}"
+                            >
+                              {%- if candidate.featured_image != blank -%}
+                                {{
+                                  candidate.featured_image
+                                  | image_url: width: 180
+                                  | image_tag:
+                                    class: 'ginos-cart-upsell__image',
+                                    loading: 'lazy',
+                                    widths: '90, 180',
+                                    sizes: '58px',
+                                    alt: upsell_image_alt
+                                }}
+                              {%- endif -%}
+                              <div class="ginos-cart-upsell__details">
+                                <a href="{{ candidate.url }}">{{ candidate.title | escape }}</a>
+                                <span>{{ upsell_variant.price | money }}</span>
+                              </div>
+                              <button
+                                class="button button--secondary ginos-cart-upsell__add"
+                                type="button"
+                                data-cart-upsell-add
+                                data-variant-id="{{ upsell_variant.id }}"
+                                data-button-label="Add"
+                                data-loading-label="Adding..."
+                              >
+                                Add
+                              </button>
+                            </li>
+                          {%- endif -%}
+                        {%- endunless -%}
+                      {%- endfor -%}
+                    {%- endif -%}
+                  {%- endfor -%}
+                </template>
+                <p class="ginos-cart-upsell__error" data-cart-upsell-error role="alert" hidden></p>
+              </cart-drawer-upsell>
+            {%- endif -%}
           </div>
           <div id="CartDrawer-CartErrors" role="alert"></div>
         </form>
       </cart-drawer-items>
-      {%- if cart != empty and shipping_remaining > 0 and settings.cart_drawer_collection != blank -%}
-        {%- assign upsell_product = blank -%}
-        {%- for candidate in settings.cart_drawer_collection.products limit: 12 -%}
-          {%- if candidate.available -%}
-            {%- assign candidate_in_cart = false -%}
-            {%- for cart_item in cart.items -%}
-              {%- if cart_item.product_id == candidate.id -%}
-                {%- assign candidate_in_cart = true -%}
-                {%- break -%}
-              {%- endif -%}
-            {%- endfor -%}
-            {%- unless candidate_in_cart -%}
-              {%- assign upsell_product = candidate -%}
-              {%- break -%}
-            {%- endunless -%}
-          {%- endif -%}
-        {%- endfor -%}
-        {%- if upsell_product != blank -%}
-          <div class="ginos-cart-upsell">
-            <p class="ginos-cart-upsell__heading">Add one more</p>
-            <div class="ginos-cart-upsell__product">
-              {%- if upsell_product.featured_image != blank -%}
-                {{
-                  upsell_product.featured_image
-                  | image_url: width: 180
-                  | image_tag:
-                    class: 'ginos-cart-upsell__image',
-                    loading: 'lazy',
-                    widths: '90, 180',
-                    sizes: '90px'
-                }}
-              {%- endif -%}
-              <div class="ginos-cart-upsell__details">
-                <a href="{{ upsell_product.url }}">{{ upsell_product.title | escape }}</a>
-                <span>{{ upsell_product.price | money }}</span>
-              </div>
-              {%- if upsell_product.has_only_default_variant -%}
-                {%- assign upsell_form_id = 'CartDrawerUpsell-' | append: upsell_product.id -%}
-                <product-form>
-                  {%- form 'product',
-                    upsell_product,
-                    id: upsell_form_id,
-                    class: 'ginos-cart-upsell__form',
-                    novalidate: 'novalidate',
-                    data-type: 'add-to-cart-form'
-                  -%}
-                    <input type="hidden" name="id" value="{{ upsell_product.selected_or_first_available_variant.id }}">
-                    <button class="button button--secondary" type="submit">+ Add</button>
-                  {%- endform -%}
-                </product-form>
-              {%- else -%}
-                <a class="button button--secondary" href="{{ upsell_product.url }}">Choose options</a>
-              {%- endif -%}
-            </div>
-          </div>
-        {%- endif -%}
-      {%- endif -%}
       <div class="drawer__footer">
         {%- if settings.show_cart_note -%}
           <details id="Details-CartDrawer">
@@ -607,9 +619,25 @@
             {%- endif -%}
           </div>
 
-          <div class="totals" role="status">
-            <h2 class="totals__total">{{ 'sections.cart.estimated_total' | t }}</h2>
-            <p class="totals__total-value">{{ cart.total_price | money_with_currency }}</p>
+          <div class="ginos-cart-summary">
+            <div class="ginos-cart-summary__row">
+              <span>Subtotal</span>
+              <span>{{ cart.items_subtotal_price | money_with_currency }}</span>
+            </div>
+            <div class="ginos-cart-summary__row">
+              <span>Shipping</span>
+              <span>
+                {%- if cart.total_price >= free_shipping_threshold -%}
+                  FREE
+                {%- else -%}
+                  Calculated at checkout
+                {%- endif -%}
+              </span>
+            </div>
+            <div class="ginos-cart-summary__row ginos-cart-summary__row--total">
+              <span>Total</span>
+              <span>{{ cart.total_price | money_with_currency }}</span>
+            </div>
           </div>
 
           <small class="tax-note caption-large rte">

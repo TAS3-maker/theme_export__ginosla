@@ -140,3 +140,120 @@ class CartDrawerItems extends CartItems {
 }
 
 customElements.define('cart-drawer-items', CartDrawerItems);
+
+class CartDrawerUpsell extends HTMLElement {
+  constructor() {
+    super();
+    this.onClick = this.onClick.bind(this);
+  }
+
+  connectedCallback() {
+    const template = this.querySelector('template[data-cart-upsell-candidates]');
+    const productList = this.querySelector('[data-cart-upsell-list]');
+    if (!template || !productList) return;
+
+    const remainingCents = Number(this.dataset.remainingCents);
+    const candidates = [...template.content.querySelectorAll('[data-cart-upsell-candidate]')];
+    candidates.sort((first, second) => {
+      const firstPrice = Number(first.dataset.priceCents);
+      const secondPrice = Number(second.dataset.priceCents);
+      return (
+        Math.abs(firstPrice - remainingCents) - Math.abs(secondPrice - remainingCents) ||
+        firstPrice - secondPrice
+      );
+    });
+
+    productList.replaceChildren(...candidates.slice(0, 4).map((candidate) => candidate.cloneNode(true)));
+    if (!candidates.length) this.hidden = true;
+    this.addEventListener('click', this.onClick);
+  }
+
+  disconnectedCallback() {
+    this.removeEventListener('click', this.onClick);
+  }
+
+  onClick(event) {
+    const button = event.target instanceof Element ? event.target.closest('[data-cart-upsell-add]') : null;
+    if (!button || !this.contains(button)) return;
+
+    event.preventDefault();
+    void this.addProduct(button);
+  }
+
+  async addProduct(button) {
+    const drawer = this.closest('cart-drawer');
+    const variantId = button.dataset.variantId;
+    if (!drawer || !variantId) {
+      const error = new Error('Cart drawer upsell is missing a drawer or available variant.');
+      console.error(error);
+      this.showError();
+      return;
+    }
+
+    button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
+    button.textContent = button.dataset.loadingLabel || 'Adding...';
+
+    const formData = new FormData();
+    formData.append('id', variantId);
+    formData.append('quantity', '1');
+    formData.append('sections', drawer.getSectionsToRender().map((section) => section.id).join(','));
+    formData.append('sections_url', window.location.pathname);
+
+    try {
+      const response = await fetch(routes.cart_add_url, {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        body: formData,
+      });
+      const state = await response.json();
+
+      if (!response.ok || state.status) {
+        throw new Error(state.description || state.message || `Cart add failed with status ${response.status}.`);
+      }
+
+      const sectionIds = drawer.getSectionsToRender().map((section) => section.id);
+      if (!state.sections || sectionIds.some((sectionId) => !state.sections[sectionId])) {
+        throw new Error('Cart add response did not include the sections needed to refresh the drawer.');
+      }
+
+      const cartDataPromise =
+        typeof CartItems !== 'undefined' ? CartItems.fetchCartData() : Promise.resolve(null);
+      drawer.renderContents(state);
+
+      const cartData = await cartDataPromise;
+      if (!cartData) {
+        console.error(new Error('Cart was updated, but refreshed cart data was unavailable.'));
+        return;
+      }
+
+      try {
+        await publish(PUB_SUB_EVENTS.cartUpdate, {
+          source: 'cart-drawer-upsell',
+          productVariantId: variantId,
+          cartData,
+        });
+      } catch (error) {
+        console.error('Cart drawer upsell was added, but cart update subscribers failed.', error);
+      }
+    } catch (error) {
+      console.error(error);
+      this.showError();
+    } finally {
+      if (button.isConnected) {
+        button.disabled = false;
+        button.removeAttribute('aria-busy');
+        button.textContent = button.dataset.buttonLabel || 'Add';
+      }
+    }
+  }
+
+  showError() {
+    const error = this.querySelector('[data-cart-upsell-error]');
+    if (!error) return;
+    error.textContent = this.dataset.errorMessage || 'This item could not be added. Please try again.';
+    error.hidden = false;
+  }
+}
+
+customElements.define('cart-drawer-upsell', CartDrawerUpsell);

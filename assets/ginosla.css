@@ -1111,6 +1111,7 @@ body {
 
 .ginos-shipping-progress {
   padding: 12px 18px;
+  margin-bottom: 14px;
   background: var(--ginos-soft);
   font-size: 13.5px;
 }
@@ -1135,14 +1136,27 @@ body {
 }
 
 .ginos-cart-upsell {
+  display: block;
   padding: 12px 18px;
   border-top: 1px dashed var(--ginos-line);
+}
+
+.ginos-cart-upsell[hidden] {
+  display: none;
 }
 
 .ginos-cart-upsell__heading {
   margin: 0 0 8px;
   font-size: 14px;
   font-weight: 700;
+}
+
+.ginos-cart-upsell__list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .ginos-cart-upsell__product {
@@ -1181,6 +1195,28 @@ body {
   min-height: 36px;
   padding: 6px 12px;
   font-size: 12px;
+}
+
+.ginos-cart-upsell__error {
+  margin: 8px 0 0;
+  font-size: 12px;
+}
+
+.ginos-cart-summary {
+  display: grid;
+  gap: 8px;
+}
+
+.ginos-cart-summary__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ginos-cart-summary__row--total {
+  padding-top: 8px;
+  border-top: 1px solid var(--ginos-line);
+  font-weight: 700;
 }
 
 .ginos-product-grid__item .quick-add__submit {
