@@ -158,9 +158,11 @@
 
 
                     </div>
+                    {% if block.settings.head_richtext != blank %}
                     <div class="footer-block__details-content rte">
-                      <p>Women's fashion. Every item $5, $10 or $15.</p>
+                      <p>{{ block.settings.head_richtext }}</p>
                     </div>
+                  {% endif %}
                 {%- endcase -%}
               </div>
             {%- endfor -%}
