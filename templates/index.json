@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "ginos-home": {
@@ -9,8 +18,8 @@
             "price": "$5",
             "caption": "Big steals, tiny price",
             "collection": "5-shop",
-            "background_color": "#FF4F7B",
-            "text_color": "#FFFFFF"
+            "background_color": "#ff4f7b",
+            "text_color": "#ffffff"
           }
         },
         "price-10": {
@@ -19,8 +28,8 @@
             "price": "$10",
             "caption": "Everyday favorites",
             "collection": "10-shop",
-            "background_color": "#7C4DFF",
-            "text_color": "#FFFFFF"
+            "background_color": "#7c4dff",
+            "text_color": "#ffffff"
           }
         },
         "price-15": {
@@ -29,8 +38,8 @@
             "price": "$15",
             "caption": "Coats, sets & dresses",
             "collection": "15-shop",
-            "background_color": "#00A37A",
-            "text_color": "#FFFFFF"
+            "background_color": "#00a37a",
+            "text_color": "#ffffff"
           }
         },
         "shipping": {
@@ -43,7 +52,7 @@
         "returns": {
           "type": "benefit",
           "settings": {
-            "heading": "↩️ Easy 30-day returns",
+            "heading": "↩️ Easy 14-day returns",
             "text": "Didn't fit? Send it back"
           }
         },
@@ -67,11 +76,29 @@
         "category_menu": "main-menu",
         "page_width": 1240,
         "count_suffix": "styles",
-        "trust_background_color": "#F6F5F2",
+        "count_loading_label": "Updating counts...",
+        "count_error_label": "Unavailable",
+        "trust_background_color": "#f6f5f2",
         "trust_text_color": "#111111",
         "heading": "Shop all",
         "collection": "all",
+        "all_sizes_label": "All sizes",
+        "plus_size_label": "Plus size only",
         "empty_message": "No products in this collection.",
+        "load_more_label": "Load more",
+        "loading_label": "Loading...",
+        "load_error_message": "Products could not be loaded. Please try again.",
+        "quick_add_label": "+ Quick add",
+        "quick_view_add_label": "Add to bag",
+        "quick_view_select_label": "Select a size",
+        "quick_view_sold_out_label": "Sold out",
+        "quick_view_color_label": "Color",
+        "quick_view_size_label": "Size",
+        "quick_view_shipping_note": "🚚 Free shipping on orders $50+ · ↩️ Free 30-day returns",
+        "quick_view_ships_note": "📦 Ships in 1–2 business days",
+        "quick_view_close_label": "Close",
+        "quick_view_loading_label": "Loading product...",
+        "quick_view_error_message": "Product details could not be loaded. Please try again.",
         "choose_collection_message": "Choose a collection in the theme editor to show products."
       }
     }
