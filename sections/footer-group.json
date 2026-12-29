@@ -14,8 +14,17 @@
     "footer": {
       "type": "footer",
       "blocks": {
+        "image_PhUtJh": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/GINOS_LA_Globe_Logo_1.png",
+            "image_width": 100,
+            "alignment": ""
+          }
+        },
         "brand": {
           "type": "text",
+          "disabled": true,
           "settings": {
             "heading": "GinosLA",
             "subtext": "<p>Women's fashion. Every item $5, $10 or $15.</p>"
@@ -44,6 +53,7 @@
         }
       },
       "block_order": [
+        "image_PhUtJh",
         "brand",
         "shop",
         "help",
