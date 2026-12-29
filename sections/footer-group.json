@@ -19,7 +19,8 @@
           "settings": {
             "image": "shopify://shop_images/GINOS_LA_Globe_Logo_1.png",
             "image_width": 100,
-            "alignment": ""
+            "alignment": "",
+            "head_richtext": "<p>Women's fashion. Every item $5, $10 or $15.<br/><br/></p>"
           }
         },
         "brand": {
