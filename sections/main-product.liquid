@@ -204,16 +204,16 @@
 {% if size_chart != blank %}
   <div class="product-size-chart">
     {% if size_chart.title.value != blank %}
-      <h2>{{ size_chart.title.value | escape }}</h2>
+      <h3>{{ size_chart.title.value }}</h3>
     {% endif %}
 
     {% if size_chart.note.value != blank %}
-      <p>{{ size_chart.note.value | escape }}</p>
+      <p>{{ size_chart.note.value }}</p>
     {% endif %}
 
     {% if size_chart.rows.value != blank %}
-      <div class="product-size-chart__rows">
-        {{ size_chart.rows | metafield_tag }}
+      <div class="size-chart-table">
+        <pre style="font-family: inherit; white-space: pre-wrap;">{{ size_chart.rows.value }}</pre>
       </div>
     {% endif %}
   </div>
