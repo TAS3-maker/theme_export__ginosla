@@ -63,6 +63,7 @@
         },
         "collapsible_tab_XMkJpd": {
           "type": "collapsible_tab",
+          "disabled": true,
           "settings": {
             "heading": "Size Chart",
             "icon": "none",
