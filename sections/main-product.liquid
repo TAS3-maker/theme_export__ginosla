@@ -214,7 +214,7 @@
         {{ size_chart.title.value | default: "SIZE CHART" }}
       </span>
       
-      <span class="arrow" style="font-size: 18px; transition: transform 0.3s;">⌃</span>
+      <span class="arrow" style="font-size: 18px; transition: transform 0.3s ease;">⌃</span>
     </div>
 
     <!-- Accordion Content -->
@@ -223,7 +223,7 @@
                 border: 1px solid #e5e5e5; border-top: none; border-radius: 0 0 8px 8px; 
                 background: #fff;">
       
-      <div style="padding: 20px 18px 10px;">
+      <div style="padding: 20px 18px 12px;">
         
         {% if size_chart.note.value != blank %}
           <p style="text-align: center; margin: 0 0 18px; font-size: 13px; color: #666; letter-spacing: 0.5px;">
@@ -236,6 +236,7 @@
             <thead>
               <tr>
                 <th style="text-align: left; padding: 10px 6px; font-weight: 600; border-bottom: 1px solid #ddd;">SIZES</th>
+                <th style="text-align: left; padding: 10px 6px; font-weight: 600; border-bottom: 1px solid #ddd;"></th>
                 <th style="text-align: left; padding: 10px 6px; font-weight: 600; border-bottom: 1px solid #ddd;">BUST</th>
                 <th style="text-align: left; padding: 10px 6px; font-weight: 600; border-bottom: 1px solid #ddd;">WAIST</th>
               </tr>
@@ -250,6 +251,7 @@
                     <td style="padding: 11px 6px; border-bottom: 1px solid #f0f0f0;">{{ columns[0] | strip }}</td>
                     <td style="padding: 11px 6px; border-bottom: 1px solid #f0f0f0;">{{ columns[1] | strip }}</td>
                     <td style="padding: 11px 6px; border-bottom: 1px solid #f0f0f0;">{{ columns[2] | strip }}</td>
+                    <td style="padding: 11px 6px; border-bottom: 1px solid #f0f0f0;">{{ columns[3] | strip }}</td>
                   </tr>
                 {% endif %}
               {% endfor %}
@@ -263,7 +265,7 @@
 
   <style>
     .size-chart-wrapper.active .size-chart-content {
-      max-height: 600px;
+      max-height: 650px;
     }
     .size-chart-wrapper.active .arrow {
       transform: rotate(180deg);
