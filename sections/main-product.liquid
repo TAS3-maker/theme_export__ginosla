@@ -198,6 +198,26 @@
                     <div class="product__description rte quick-add-hidden" {{ block.shopify_attributes }}>
                       {{ product.description }}
                     </div>
+
+                    {% assign size_chart = product.metafields.custom.size_chart.value %}
+
+{% if size_chart != blank %}
+  <div class="product-size-chart">
+    {% if size_chart.title.value != blank %}
+      <h2>{{ size_chart.title.value | escape }}</h2>
+    {% endif %}
+
+    {% if size_chart.note.value != blank %}
+      <p>{{ size_chart.note.value | escape }}</p>
+    {% endif %}
+
+    {% if size_chart.rows.value != blank %}
+      <div class="product-size-chart__rows">
+        {{ size_chart.rows | metafield_tag }}
+      </div>
+    {% endif %}
+  </div>
+{% endif %}
                   {%- endif -%}
                 {%- when 'sku' -%}
                   <p
